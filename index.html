@@ -800,7 +800,7 @@
           <button onclick="switchMainView('mobile-home')" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white transition-colors">
             Preview Mobile & 4×2 Widget
           </button>
-          <a href="https://github.com/kartproduction/kalendar/releases/latest" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
+          <a href="https://github.com/kartproduction/kalendar/releases/latest" id="apk-download-link" onclick="return downloadLatestApk(event)" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
             Download Android APK
           </a>
           <a href="https://github.com/kartproduction/kalendar" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
@@ -2457,6 +2457,25 @@ function applyData(d){
       const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
       triggerFileDownload(blob, 'index.html');
       showToast('Downloaded index.html — ready to upload to your repository');
+    }
+
+    // Android: download the newest APK straight from the latest GitHub release.
+    // If anything goes wrong, the link still opens the release page.
+    async function downloadLatestApk(e) {
+      if (e) e.preventDefault();
+      const fallback = 'https://github.com/kartproduction/kalendar/releases/latest';
+      try {
+        const res = await fetch('https://api.github.com/repos/kartproduction/kalendar/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
+        if (!res.ok) throw new Error('release lookup failed');
+        const rel = await res.json();
+        const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+        if (!apk) throw new Error('no apk in release');
+        showToast('Downloading ' + apk.name + '…');
+        window.location.href = apk.browser_download_url;
+      } catch (err) {
+        window.open(fallback, '_blank', 'noopener');
+      }
+      return false;
     }
 
     // Download Windows Desktop Launcher (.BAT) — always opens the website in its own app window
