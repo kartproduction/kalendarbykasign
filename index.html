@@ -10,7 +10,8 @@
       var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
       var desktopApp = /Electron/i.test(navigator.userAgent);
-      return !!(native || standalone || desktopApp);
+      var launcher = /[?&]app=1(&|$)/.test(location.search);
+      return !!(native || standalone || desktopApp || launcher);
     };
     if (window.kalendarInApp()) document.documentElement.classList.add('in-app');
   </script>
@@ -2458,21 +2459,12 @@ function applyData(d){
       showToast('Downloaded index.html — ready to upload to your repository');
     }
 
-    // Download Windows Desktop Launcher (.BAT) — opens local file if present, otherwise opens GitHub Pages in native app mode
+    // Download Windows Desktop Launcher (.BAT) — always opens the website in its own app window
     function downloadWindowsAppPackage() {
       const batScript = [
         '@echo off',
-        'setlocal',
-        'title Kalendar by Kasign - Windows Desktop App',
-        'set "APP_DIR=%~dp0"',
-        'set "HTML_FILE=%APP_DIR%Kalendar-by-Kasign-WebApp.html"',
-        'if not exist "%HTML_FILE%" set "HTML_FILE=%APP_DIR%index.html"',
-        'if exist "%HTML_FILE%" (',
-        '  for %%I in ("%HTML_FILE%") do set "FULL_PATH=%%~fI"',
-        '  set "TARGET_URL=file:///%FULL_PATH:\\=/%"',
-        ') else (',
-        `  set "TARGET_URL=${location.protocol === 'https:' ? location.origin + location.pathname : 'https://kartproduction.github.io/kalendarbykasign/'}"`,
-        ')',
+        'title Kalendar by Kasign',
+        'set "TARGET_URL=https://kartproduction.github.io/kalendarbykasign/?app=1"',
         'start "" msedge --app="%TARGET_URL%" 2>nul && exit /b 0',
         'start "" chrome --app="%TARGET_URL%" 2>nul && exit /b 0',
         'start "" "%TARGET_URL%"',
