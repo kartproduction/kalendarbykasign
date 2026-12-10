@@ -2473,7 +2473,7 @@ function applyData(d){
         showToast('Downloading ' + apk.name + '…');
         window.location.href = apk.browser_download_url;
       } catch (err) {
-        window.open(fallback, '_blank', 'noopener');
+        window.location.href = fallback;
       }
       return false;
     }
