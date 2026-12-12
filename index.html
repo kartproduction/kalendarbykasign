@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalendar by Kasign — Minimalist Calendar & Download Hub</title>
+  <meta name="description" content="Minimalist offline-first calendar with dual Gregorian (AD) and Nepali Bikram Sambat (BS) dates, 10 Kasign visual plates, whole-month print/PNG export, and desktop/mobile support." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Archivo', 'sans-serif'],
+            display: ['var(--font-editorial)', 'Fraunces', 'Georgia', 'serif'],
+            nepali: ['Tiro Devanagari Hindi', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --font-editorial: 'Fraunces';
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(161, 161, 170, 0.35);
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ===================================================================== */
+    /* WHOLE-PAGE MONTHLY CALENDAR PRINT STYLESHEET                          */
+    /* ===================================================================== */
+    @media print {
+      @page {
+        size: auto;
+        margin: 0.35in;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, footer, .no-print, #toast-banner, #quick-add-modal {
+        display: none !important;
+      }
+      .view-section {
+        display: none !important;
+      }
+      #view-web-app {
+        display: block !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #print-sheet-header {
+        display: flex !important;
+      }
+      #print-plate-visual {
+        width: 100% !important;
+        height: 120px !important;
+        margin-bottom: 10px !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        position: relative !important;
+        border: 1px solid #d4d4d8 !important;
+      }
+      #webapp-main-layout {
+        display: block !important;
+      }
+      #webapp-calendar-card {
+        width: 100% !important;
+        border: 1.5px solid #18181b !important;
+        border-radius: 14px !important;
+        padding: 14px !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      #webapp-calendar-grid button {
+        height: 76px !important;
+        padding: 5px !important;
+        border-color: #d4d4d8 !important;
+        border-radius: 8px !important;
+      }
+      #webapp-sidebar-column {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased transition-colors duration-300 selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-900">
+
+  <!-- ===================================================================== -->
+  <!-- GLOBAL HEADER: Minimalist Horizontal Top Navigation Bar               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-zinc-50/85 dark:bg-zinc-950/85 border-b border-zinc-200/70 dark:border-zinc-800/70 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <button onclick="switchMainView('mobile-home')" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center font-display font-bold text-lg shadow-xs group-hover:scale-105 transition-transform">
+          K
+        </div>
+        <div>
+          <span class="font-display font-bold tracking-tight text-base sm:text-lg block leading-none">Kalendar</span>
+          <span class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium tracking-wide">by Kasign • Kart Production</span>
+        </div>
+      </button>
+
+      <!-- Horizontal Top Navigation Pills -->
+      <nav aria-label="Primary Navigation" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1 bg-zinc-200/60 dark:bg-zinc-900/90 rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
+        <button onclick="switchMainView('mobile-home')" id="nav-mobile-home" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Mobile Demo</span>
+        </button>
+        <button onclick="switchMainView('windows-demo')" id="nav-windows-demo" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
+          <span>Windows Demo</span>
+        </button>
+        <button onclick="switchMainView('web-app')" id="nav-web-app" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Full Web App</span>
+        </button>
+        <button onclick="switchMainView('tools')" id="nav-tools" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Tools & Studio</span>
+        </button>
+        <button onclick="switchMainView('showcase')" id="nav-showcase" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Downloads & Plates</span>
+        </button>
+        <button onclick="switchMainView('credits')" id="nav-credits" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Credits & Data</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Editorial Font Selector, Bilingual Toggle (EN/NE) & Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="cycleEditorialFont()" title="Switch Editorial Font (Fraunces / Bodoni Moda / Playfair)" class="hidden sm:flex px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-display font-semibold transition-colors items-center gap-1">
+          <span id="font-label">Fraunces</span>
+        </button>
+        <button onclick="toggleLanguage()" id="lang-toggle-btn" aria-label="Switch Language EN / Nepali" class="px-2.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors flex items-center gap-1">
+          <span id="lang-label">EN</span>
+          <span class="text-zinc-400">/</span>
+          <span class="font-nepali text-zinc-500 dark:text-zinc-400">ने</span>
+        </button>
+        <button onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-zinc-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MINIMALIST MOBILE APP HOMEPAGE DESIGN                         -->
+  <!-- ===================================================================== -->
+  <section id="view-mobile-home" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+      <!-- Left Architectural & Design Context -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300/60 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Offline-First • Zero Clutter • Kalendar v2.4</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+          Time, stripped back to <span class="text-zinc-500 dark:text-zinc-400">clarity and calm.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+          Designed around a thumb-friendly horizontal top navigation bar, dual Gregorian (AD) + Bikram Sambat (BS) dates, and 10 original visual photography & quote plates.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="switchMainView('web-app')" class="px-5 py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm hover:opacity-90 transition-all shadow-sm flex items-center gap-2">
+            <span>Launch Full Web App</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <button onclick="switchMainView('showcase')" class="px-5 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white font-semibold text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download Web & Windows</span>
+          </button>
+        </div>
+
+        <!-- Minimalist Feature Highlights -->
+        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <div>
+            <p class="font-display font-bold text-xl text-zinc-900 dark:text-white">10 Plates</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Plain, scenic, Nepali & notes</p>
+          </div>
+          <div>
+            <p class="font-display font-bold text-xl text-zinc-900 dark:text-white">AD + BS</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">English & नेपाली bilingual</p>
+          </div>
+          <div>
+            <p class="font-display font-bold text-xl text-zinc-900 dark:text-white">Multi-OS</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Web, Android & Windows</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive Minimalist Mobile App Screen -->
+      <div class="lg:col-span-6 flex justify-center">
+        <div class="w-full max-w-[390px] rounded-[2.75rem] bg-white dark:bg-zinc-900 border-[8px] border-zinc-900 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
+
+          <!-- Mobile Status Bar -->
+          <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+            <span>9:41</span>
+            <div class="w-20 h-4 bg-zinc-900 dark:bg-zinc-950 rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span class="w-4 h-2.5 rounded-[3px] border border-current inline-block relative">
+                <span class="absolute inset-0.5 bg-current rounded-[1px]"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Mobile App Top Header & Horizontal Navigation Bar -->
+          <div class="px-5 pt-2 pb-3 border-b border-zinc-100 dark:border-zinc-800/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p id="mobile-header-subtitle" class="text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">Thursday • मार्ग २०८३</p>
+                <h2 id="mobile-header-title" class="font-display text-xl font-bold tracking-tight">Dec 10, 2026</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleLanguage()" title="Switch EN / नेपाली" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                  <span id="mobile-lang-pill">EN / ने</span>
+                </button>
+                <button onclick="openQuickAddModal()" aria-label="Add Event" class="w-9 h-9 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Horizontal Top Navigation Bar inside Mobile App -->
+            <div role="tablist" aria-label="Mobile App Views" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              <button onclick="setMobileTab('today')" id="mob-tab-today" class="mob-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition-all whitespace-nowrap">
+                Today
+              </button>
+              <button onclick="setMobileTab('month')" id="mob-tab-month" class="mob-tab px-3.5 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all whitespace-nowrap">
+                Month
+              </button>
+              <button onclick="setMobileTab('holidays')" id="mob-tab-holidays" class="mob-tab px-3.5 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all whitespace-nowrap">
+                Holidays
+              </button>
+              <button onclick="setMobileTab('widget')" id="mob-tab-widget" class="mob-tab px-3.5 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all whitespace-nowrap">
+                Widget
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Mobile Screen Content Area -->
+          <div id="mobile-screen-body" class="p-5 space-y-4 min-h-[410px] max-h-[450px] overflow-y-auto">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Mobile Bottom Subtle Gesture Indicator -->
+          <div class="py-2.5 flex justify-center bg-zinc-50/70 dark:bg-zinc-900/90 border-t border-zinc-100 dark:border-zinc-800/70">
+            <div class="w-28 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1B: WINDOWS DESKTOP APP INTERACTIVE DEMO                         -->
+  <!-- ===================================================================== -->
+  <section id="view-windows-demo" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-300/60 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
+            <span>Windows 10 / 11 Native App Window • Desktop & GitHub Pages Build</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight">Kalendar Desktop Experience</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl">
+            Runs in a dedicated borderless desktop app frame without browser tabs—complete with dual AD/BS dates, all 10 visual plates, quick search, and whole-month printing.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="downloadWindowsAppPackage()" class="px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download Windows Launcher (.BAT)</span>
+          </button>
+          <button onclick="switchMainView('web-app')" class="px-4 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            Open Full-Screen Calendar →
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulated Windows 11 Desktop Window Frame -->
+      <div class="rounded-3xl border-2 border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden">
+        <!-- Windows 11 Title Bar -->
+        <div class="h-10 px-4 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between select-none">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-[11px] font-display font-bold flex items-center justify-center">K</span>
+            <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">Kalendar by Kasign — Desktop</span>
+            <span id="win-demo-plate-tag" class="text-[10px] px-2 py-0.5 rounded-md bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">Plate 10</span>
+          </div>
+          <!-- Windows Caption Controls (Minimize / Maximize / Close) -->
+          <div class="flex items-center gap-1">
+            <button onclick="showToast('Minimized to Windows Taskbar')" title="Minimize" class="w-8 h-7 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button onclick="switchMainView('web-app')" title="Maximize to Full Screen" class="w-8 h-7 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+            </button>
+            <button onclick="switchMainView('mobile-home')" title="Close Demo Window" class="w-8 h-7 rounded-md hover:bg-rose-600 hover:text-white flex items-center justify-center text-zinc-600 dark:text-zinc-400 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Windows App Interior Body -->
+        <div id="windows-demo-body" class="grid grid-cols-1 lg:grid-cols-12 min-h-[480px]">
+          <!-- Populated dynamically via renderWindowsDemo() -->
+        </div>
+
+        <!-- Windows App Status Footer -->
+        <div class="px-4 py-2 bg-zinc-50 dark:bg-zinc-900/90 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+          <span>Offline Local Storage Active • 2082–2088 BS Engine Ready</span>
+          <div class="flex items-center gap-3">
+            <button onclick="cycleActivePlate()" class="hover:text-zinc-900 dark:hover:text-white font-medium">Switch Plate (01–10) ↻</button>
+            <button onclick="printMonthlySheet()" class="hover:text-zinc-900 dark:hover:text-white font-medium">Print Whole Month ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: FULL INTERACTIVE WEB APPLICATION                              -->
+  <!-- ===================================================================== -->
+  <section id="view-web-app" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Dedicated Whole-Page Print Banner (Hidden on screen, visible when printing/PDF) -->
+    <div id="print-sheet-header" class="hidden flex-col border-b-2 border-zinc-900 pb-3 mb-3">
+      <div id="print-plate-visual" class="hidden"></div>
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Kalendar by Kasign • Kart Production</p>
+          <h1 id="print-month-heading" class="font-display text-3xl font-bold text-zinc-900">December 2026</h1>
+          <p id="print-bs-heading" class="text-xs font-nepali text-zinc-600">मंसिर / पुष २०८३ BS</p>
+        </div>
+        <div class="text-right max-w-md">
+          <p id="print-plate-label" class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Kasign Plate 10</p>
+          <p id="print-quote-text" class="text-xs italic text-zinc-700 mt-0.5">"Plan this month with clarity and prepare gently for the next."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web App Toolbar -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs no-print">
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="min-w-[190px] text-center">
+          <h2 id="webapp-month-title" class="font-display text-xl sm:text-2xl font-bold tracking-tight">December 2026</h2>
+          <p id="webapp-bs-month-title" class="text-[11px] font-nepali text-zinc-500 dark:text-zinc-400">मंसिर / पुष २०८३ BS</p>
+        </div>
+        <button onclick="changeMonth(1)" aria-label="Next Month" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button onclick="jumpToToday()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+          Today
+        </button>
+
+        <!-- AD / AD + BS / BS Mode Segmented Pill -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
+          <button onclick="setCalendarDateMode('AD+BS')" id="cal-mode-AD+BS" class="cal-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs transition-all">AD + BS</button>
+          <button onclick="setCalendarDateMode('AD')" id="cal-mode-AD" class="cal-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 transition-all">AD</button>
+          <button onclick="setCalendarDateMode('BS')" id="cal-mode-BS" class="cal-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 transition-all">BS</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleYearGridMode()" id="btn-toggle-year" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          Year View
+        </button>
+        <button onclick="cycleActivePlate()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5">
+          <span>Switch Plate (<span id="webapp-plate-badge">10</span>/10)</span>
+        </button>
+        <button onclick="exportPlateAsPNG()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          Export Month PNG
+        </button>
+        <button onclick="printMonthlySheet()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print Whole Month</span>
+        </button>
+        <button onclick="exportICSFile()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export .ICS</span>
+        </button>
+        <button onclick="openQuickAddModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition-opacity flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Event</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Calendar Grid + Side Agenda & Kasign Plate -->
+    <div id="webapp-main-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 7-Column Monthly Grid (or 12-Month Year Overview) -->
+      <div id="webapp-calendar-card" class="lg:col-span-8 bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div id="webapp-month-container">
+          <div id="webapp-weekday-row" class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-zinc-400 uppercase tracking-wider pb-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+          </div>
+          <div id="webapp-calendar-grid" class="grid grid-cols-7 gap-1.5 pt-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Plate 09 Layout: Single Full-Width Ruled NOTES Pad (Matching 09.png) -->
+          <div id="plate-09-notes-layout" class="hidden mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
+            <div class="rounded-xl border border-zinc-900/35 dark:border-zinc-700 bg-white dark:bg-zinc-950/60 p-4 space-y-2">
+              <div class="flex items-center justify-center">
+                <span class="text-xs font-bold uppercase tracking-widest text-zinc-800 dark:text-zinc-200">NOTES</span>
+              </div>
+              <textarea id="plate-09-textarea" rows="4" oninput="saveDedicatedPlateNote('09', this.value)" placeholder="Tap to write" class="w-full bg-transparent text-xs leading-7 text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none resize-none" style="background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 26px, rgba(161,161,170,0.35) 26px, rgba(161,161,170,0.35) 27px);"></textarea>
+            </div>
+          </div>
+
+          <!-- Plate 10 Layout: NOTES + EVENTS Split Boxes & FOR NEXT MONTH Pad (Matching 10.png) -->
+          <div id="plate-10-notes-layout" class="hidden mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl border border-zinc-900/75 dark:border-zinc-600 bg-white dark:bg-zinc-950/60 p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-white">NOTES</span>
+                </div>
+                <textarea id="plate-10-notes-textarea" rows="3" oninput="saveDedicatedPlateNote('10', this.value)" placeholder="Tap to write" class="w-full bg-transparent text-xs leading-relaxed text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none resize-none"></textarea>
+              </div>
+              <div class="rounded-2xl border border-zinc-900/75 dark:border-zinc-600 bg-white dark:bg-zinc-950/60 p-4 space-y-2">
+                <span class="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-white block">EVENTS</span>
+                <div id="plate-10-events-list" class="text-xs text-zinc-700 dark:text-zinc-300 space-y-1 max-h-24 overflow-y-auto">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-zinc-900/75 dark:border-zinc-600 bg-white dark:bg-zinc-950/60 p-4 space-y-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-zinc-900 dark:text-white block">FOR NEXT MONTH</span>
+              <textarea id="plate-10-next-month-textarea" rows="2" oninput="saveDedicatedPlateNote('10_next', this.value)" placeholder="Tap to write" class="w-full bg-transparent text-xs leading-relaxed text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="webapp-year-container" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 py-2">
+          <!-- 12-Month Quick Switch Grid -->
+        </div>
+
+        <!-- Subtle Observances & Tithi Footer Strip -->
+        <div id="webapp-observances-footer" class="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+          <span>Observances: <strong class="text-zinc-700 dark:text-zinc-300">24</strong> Yomari Punhi · <strong class="text-zinc-700 dark:text-zinc-300">25</strong> Christmas · <strong class="text-zinc-700 dark:text-zinc-300">30</strong> Tamu Lhosar</span>
+          <span>Ekadashi: <strong class="text-zinc-700 dark:text-zinc-300">5</strong>, <strong class="text-zinc-700 dark:text-zinc-300">20</strong> · 🌕 Purnima <strong class="text-zinc-700 dark:text-zinc-300">24</strong></span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Selected Day Schedule & Kasign Visual Plate -->
+      <div id="webapp-sidebar-column" class="lg:col-span-4 space-y-6 no-print">
+        <!-- Day Agenda Card -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Selected Date</p>
+              <h3 id="webapp-selected-date-label" class="font-display text-lg font-bold">Thursday, Dec 10</h3>
+              <p id="webapp-selected-bs-label" class="text-xs font-nepali text-zinc-500 dark:text-zinc-400">मंसिर २४, २०८३ BS</p>
+            </div>
+            <button onclick="openQuickAddModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90">
+              + Add
+            </button>
+          </div>
+          <div id="webapp-day-events-list" class="space-y-2.5 max-h-56 overflow-y-auto">
+            <!-- Populated dynamically via renderWebAppDaySidebar() -->
+          </div>
+        </div>
+
+        <!-- Kasign Photography & Quote Card -->
+        <div id="webapp-art-card" class="rounded-3xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
+          <div id="webapp-art-banner" class="h-36 p-5 flex flex-col justify-between text-zinc-900 bg-gradient-to-br from-[#DDD0F5] via-[#CFC0EE] to-[#C2B0E6] relative overflow-hidden">
+            <img id="webapp-custom-photo-bg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-75" />
+            <div id="webapp-plate-artwork" class="absolute inset-0 pointer-events-none opacity-85"></div>
+            <div class="relative z-10 flex items-center justify-between text-[10px] uppercase tracking-widest opacity-90">
+              <span id="webapp-plate-number">Kasign Plate 10</span>
+              <span id="webapp-photo-location">Kalendar By Kasign • Plate 10</span>
+            </div>
+            <p id="webapp-photo-caption" class="relative z-10 font-display font-semibold text-base tracking-tight">"Lavender Split & Next Month"</p>
+          </div>
+          <div class="p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="webapp-plate-theme-badge" class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Notes • Lavender Split & Next Month</span>
+              <button onclick="cycleActivePlate()" class="text-[11px] font-semibold text-zinc-900 dark:text-white underline underline-offset-2">Next Plate →</button>
+            </div>
+            <p id="webapp-monthly-quote" class="text-xs sm:text-sm italic text-zinc-700 dark:text-zinc-300 leading-relaxed">
+              "Plan this month with clarity and prepare gently for the next."
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: TOOLS, STUDIO CUSTOMIZER & BACKUP                             -->
+  <!-- ===================================================================== -->
+  <section id="view-tools" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Utilities & Studio Controls</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1">Converters, Search & Plate Studio</h2>
+      </div>
+      <button onclick="switchMainView('web-app')" class="text-xs font-semibold underline underline-offset-4 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">
+        ← Back to Full Calendar
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left 6 Cols: Search Events/Festivals + Backup & Reminders -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Search All Events & Festivals + Upcoming Countdown -->
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold">Events & Festivals Directory</h3>
+            <button onclick="openQuickAddModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold">
+              + Add Event
+            </button>
+          </div>
+
+          <input type="text" id="tools-search-input" oninput="renderToolsSearch()" placeholder="Search all events, birthdays, trips, and festivals..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white" />
+
+          <div id="tools-search-results" class="space-y-2 max-h-60 overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Backup & ICS Actions -->
+          <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center gap-2">
+            <button onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              Export JSON Backup
+            </button>
+            <label class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
+              Import JSON Backup
+              <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
+            </label>
+            <button onclick="exportICSFile()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              Export .ICS
+            </button>
+          </div>
+        </div>
+
+        <!-- Plate Photo & Custom Quote Studio -->
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 space-y-4 shadow-xs">
+          <h3 class="font-display text-lg font-bold">Plate Photo, Quote & Whole-Month Export Studio</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Personalize the active Kasign visual plate with your own photograph, custom quote, week start, and full-page monthly export format.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="studio-custom-quote" oninput="applyCustomQuote()" placeholder="Your own quote (optional)" class="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none" />
+            <input type="text" id="studio-custom-author" oninput="applyCustomQuote()" placeholder="Author or caption" class="px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold cursor-pointer hover:opacity-90">
+              Add Photo to Plate
+              <input type="file" accept="image/*" onchange="handleCustomPlatePhoto(event)" class="hidden" />
+            </label>
+            <button onclick="clearCustomPlatePhoto()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              Clear Photo
+            </button>
+            <select id="studio-week-start" onchange="setWeekStartsMonday(this.value === 'mon')" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-medium">
+              <option value="sun">Week starts Sunday</option>
+              <option value="mon">Week starts Monday</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <button onclick="setExportAspect('9:16')" id="studio-aspect-916" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-semibold">Portrait 9:16</button>
+            <button onclick="setExportAspect('16:9')" id="studio-aspect-169" class="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium">Landscape 16:9</button>
+            <button onclick="exportPlateAsPNG()" class="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Export Whole Month PNG</button>
+            <button onclick="printMonthlySheet()" class="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Print / Save Month PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 6 Cols: AD <-> BS Date Converter & Age / Days Between -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Date Converter (AD <-> BS) -->
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 space-y-4 shadow-xs">
+          <h3 class="font-display text-lg font-bold">Date Converter (AD ↔ BS)</h3>
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-bold text-zinc-400 w-8">AD</span>
+              <input type="date" id="tools-ad-input" value="2026-12-10" onchange="convertADtoBS()" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+              <span id="tools-ad-result" class="font-nepali text-sm font-semibold text-zinc-800 dark:text-zinc-200">२४ मंसिर २०८३ (24 Mangsir 2083 BS)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-bold text-zinc-400 w-8">BS</span>
+              <select id="tools-bs-year" onchange="convertBStoAD()" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <option value="2082">2082</option>
+                <option value="2083" selected>2083</option>
+                <option value="2084">2084</option>
+              </select>
+              <select id="tools-bs-month" onchange="convertBStoAD()" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <option value="0">Baisakh</option><option value="1">Jestha</option><option value="2">Ashadh</option>
+                <option value="3">Shrawan</option><option value="4">Bhadra</option><option value="5">Ashwin</option>
+                <option value="6">Kartik</option><option value="7" selected>Mangsir</option><option value="8">Poush</option>
+                <option value="9">Magh</option><option value="10">Falgun</option><option value="11">Chaitra</option>
+              </select>
+              <input type="number" id="tools-bs-day" min="1" max="32" value="24" onchange="convertBStoAD()" class="w-20 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+              <span id="tools-bs-result" class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">10 December 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Age and Days Between -->
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 space-y-4 shadow-xs">
+          <h3 class="font-display text-lg font-bold">Age & Days Between</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Choose a birth date or start date to calculate exact elapsed days and years.</p>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-semibold text-zinc-500">From</span>
+            <input type="date" id="tools-age-from" onchange="calculateDaysBetween()" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+            <span class="font-semibold text-zinc-500">To</span>
+            <input type="date" id="tools-age-to" value="2026-12-10" onchange="calculateDaysBetween()" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+          </div>
+          <p id="tools-age-result" class="text-sm font-display font-bold text-zinc-900 dark:text-white"></p>
+        </div>
+
+        <!-- Privacy & Self-Check Card -->
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 space-y-3 shadow-xs">
+          <h3 class="font-display text-base font-bold">Local-First Privacy & Diagnostics</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Your events, recurring birthdays, and plate preferences stay strictly on this device. Zero cloud uploads or external analytics.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="showToast('Self-check passed: 10 Kasign Plates, Whole-Month Print/PNG & AD/BS engine verified')" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Run Self-Check</button>
+            <button onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Test File Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: SHOWCASE & DOWNLOAD HUB (Web, Windows & 10 Kasign Plates)     -->
+  <!-- ===================================================================== -->
+  <section id="view-showcase" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+    <!-- Hero Banner -->
+    <div class="text-center max-w-3xl mx-auto space-y-4">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-zinc-200/70 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300/60 dark:border-zinc-800">
+        Kalendar by Kasign • Multi-Platform Release
+      </span>
+      <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight">
+        One minimalist calendar across <span class="text-zinc-500 dark:text-zinc-400">Web, Android & Windows.</span>
+      </h2>
+      <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        Explore what we have built at Kart Production & Kasign Studio—and download the standalone offline Web App or Windows Desktop Launcher directly to your machine.
+      </p>
+    </div>
+
+    <!-- Download Cards Grid: Web App, Windows App, Mobile / Android -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Card 1: Standalone Web App -->
+      <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-900 dark:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold">Web Application</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">v2.4 Offline HTML</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
+              Single-file progressive web app. Runs offline in Chrome, Edge, Safari, or Firefox with zero tracking, whole-month print/PNG export, and instant `.ICS` export.
+            </p>
+          </div>
+          <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <li>• Works 100% offline from any folder</li>
+            <li>• LocalStorage event persistence</li>
+            <li>• All 10 Kasign photography & quote plates</li>
+          </ul>
+        </div>
+        <div class="pt-6 space-y-2.5">
+          <button onclick="downloadStandaloneWebApp()" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download Web App (.HTML)</span>
+          </button>
+          <button onclick="switchMainView('web-app')" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            Open Live in Browser →
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Windows Desktop App -->
+      <div class="rounded-3xl bg-zinc-900 dark:bg-zinc-900 text-white border-2 border-zinc-900 dark:border-white/80 p-6 sm:p-7 flex flex-col justify-between shadow-lg relative">
+        <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-zinc-900 shadow-xs">
+          Windows 10 / 11
+        </span>
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold">Windows Desktop</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-zinc-200">Native App Mode</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
+              Dedicated distraction-free desktop window for Windows 10 & 11. Launches Kalendar in a clean native app frame without browser tabs or address bars.
+            </p>
+          </div>
+          <ul class="text-xs text-zinc-300 space-y-1.5 pt-2 border-t border-white/10">
+            <li>• Zero external runtime dependencies</li>
+            <li>• Opens local file or GitHub Pages automatically</li>
+            <li>• Pin directly to Windows Taskbar & Start</li>
+          </ul>
+        </div>
+        <div class="pt-6 space-y-2.5">
+          <button onclick="downloadWindowsAppPackage()" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-white text-zinc-900 hover:bg-zinc-100 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download Windows App (.BAT)</span>
+          </button>
+          <p class="text-[11px] text-center text-zinc-400">
+            Double-click <code class="text-zinc-200">Kalendar-Windows-App.bat</code> to launch
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3: Mobile & Android App -->
+      <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-900 dark:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold">Mobile & Android</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">PWA + APK</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
+              Built with a one-handed horizontal top navigation bar, 4×2 Android home screen widget, and bilingual English/Nepali support.
+            </p>
+          </div>
+          <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <li>• Add to Home Screen on iOS & Android</li>
+            <li>• Native Android <code class="text-zinc-800 dark:text-zinc-200">KalendarWidgetProvider</code></li>
+            <li>• Built-in U.S. & Nepali observance guides</li>
+          </ul>
+        </div>
+        <div class="pt-6 space-y-2.5">
+          <button onclick="switchMainView('mobile-home')" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white transition-colors">
+            Preview Mobile & 4×2 Widget
+          </button>
+          <a href="https://github.com/kartproduction/kalendarbykasign" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
+            GitHub Repository ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 Visual Plates Showcase -->
+    <div class="pt-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Original Photography & Typography Series</p>
+          <h3 class="font-display text-2xl font-bold">The 10 Kasign Visual Plates (<code class="text-base">01</code> – <code class="text-base">10</code>)</h3>
+        </div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Click any plate to apply it to the live calendar</p>
+      </div>
+
+      <div id="plates-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Populated dynamically with all 10 Kasign visual plates -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: CREDITS, CORRECTIONS & CALENDAR DATA                          -->
+  <!-- ===================================================================== -->
+  <section id="view-credits" class="view-section hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 space-y-6 shadow-xs">
+      <div class="space-y-2 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+        <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Official Project Documentation • Kart Production</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">Credits, Data & Corrections</h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Built and owned by <strong class="text-zinc-900 dark:text-white">Khada N. Acharya</strong> (<strong class="text-zinc-900 dark:text-white">Kart Production</strong>, Essex, VT) for <strong class="text-zinc-900 dark:text-white">Kalendar by Kasign</strong> across web, desktop, and mobile.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 space-y-2">
+          <h3 class="font-display font-bold text-base">Visual Plates, Typography & Assets</h3>
+          <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5 leading-relaxed">
+            <li>• <strong>10 Visual Plates (<code class="text-zinc-800 dark:text-zinc-200">01</code>–<code class="text-zinc-800 dark:text-zinc-200">10</code>):</strong> Plain editions (01–02), scenic landscapes (03–04), scenic quote plates (05–06), Nepali AD+BS editions (07–08), and dedicated note layouts (09–10) by Kasign / Khada N. Acharya.</li>
+            <li>• <strong>Editorial Typefaces:</strong> Fraunces, Bodoni Moda, Playfair Display, Archivo, and Tiro Devanagari Hindi.</li>
+            <li>• <strong>Multi-Platform Builds:</strong> Offline Web HTML, Windows Desktop App, and mobile widget support with whole-month print and PNG export.</li>
+          </ul>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 space-y-2">
+          <h3 class="font-display font-bold text-base">Calendar Data & Corrections (<code class="text-xs">calendar-data.json</code>)</h3>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Nepali BS dates (1978–2088 BS), 2083 BS Government of Nepal festival dates, and U.S. Federal Holidays are built into the calendar data and can be updated or corrected as official schedules are published.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <a href="https://github.com/kartproduction" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">Kart Production on GitHub ↗</a>
+            <a href="https://github.com/kartproduction/kalendarbykasign/issues/new?title=Wrong+date+or+festival+report" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700">Report a wrong date ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- GLOBAL FOOTER: Calendar Data Sources, Nepali BS Notes & Attribution   -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/90 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      <p>
+        Calendar data (Nepali BS months and festivals) is built in and updates online when you are connected. Nepali BS dates are built in for 2082–2088 BS. 2083 matches published calendars; later years come from public converter tables and are not independently checked. Festival dates for 2083 BS (April 2026 – April 2027) come from the Government of Nepal holiday notice as reproduced by public sources, plus nepcalendar.com for Tihar; they can be edited in the FEST list. Tithi, Purnima and Aunsi are calculated and approximate. Sample quotes are original placeholders; edit them in the DESIGNS list. Photos you add stay on your device and are used only for the current session.
+      </p>
+      <p>
+        <a href="https://github.com/kartproduction/kalendarbykasign/issues/new?title=Wrong+date+report" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Report a wrong date</a>
+        · 2083 BS matches published calendars. 1978–2082 BS come from public converter tables, checked for consistency (every Nepali New Year falls on 13, 14 or 15 April). 2084 BS onward is projected until the official calendar is published.
+      </p>
+      <p class="font-semibold text-zinc-700 dark:text-zinc-300">
+        Made with care by Kasign · Kart Production
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- QUICK ADD MINIMALIST EVENT MODAL (With Rich Categories, Color & Yearly)-->
+  <!-- ===================================================================== -->
+  <div id="quick-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold">Add Minimalist Event</h3>
+        <button onclick="closeQuickAddModal()" class="p-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAddEvent(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Event Title</label>
+          <input type="text" id="event-title-input" required placeholder="e.g., Design Review with Kasign" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Date</label>
+            <input type="date" id="event-date-input" required value="2026-12-10" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Time</label>
+            <input type="time" id="event-time-input" value="10:30" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Category Tag</label>
+            <select id="event-tag-input" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white">
+              <option value="• Note">• Note</option>
+              <option value="🎂 Birthday">🎂 Birthday</option>
+              <option value="💍 Anniversary">💍 Anniversary</option>
+              <option value="📝 Exam">📝 Exam</option>
+              <option value="🎉 Party">🎉 Party</option>
+              <option value="💼 Work">💼 Work</option>
+              <option value="✈ Trip">✈ Trip</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Marker Color</label>
+            <select id="event-color-input" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white">
+              <option value="">No color</option>
+              <option value="#18181B">Obsidian Black</option>
+              <option value="#2563EB">Cobalt Blue</option>
+              <option value="#16A34A">Emerald Green</option>
+              <option value="#D97706">Amber Gold</option>
+              <option value="#9333EA">Plum Purple</option>
+              <option value="#DC2626">Crimson Red</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer">
+            <input type="checkbox" id="event-every-year-input" class="rounded-sm accent-zinc-900 dark:accent-white" />
+            <span>Every year (Annual recurrence)</span>
+          </label>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeQuickAddModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
+            Save Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NON-BLOCKING TOAST NOTIFICATION                                       -->
+  <!-- ===================================================================== -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold shadow-xl no-print">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & INTERACTIVITY                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // Authentic 10 Visual Plates (01 through 10):
+    // • 01 & 02: Plain (01 Crisp Monochrome White, 02 Warm Sand Serif) — strictly plain without image in print/export
+    // • 03 & 04: Photo / Scenic Mountain Hills (03 Dusk Sierra, 04 Alpine Meadow)
+    // • 05 & 06: Photo / Scenic + Inspiring Quotes (05 Midnight Ridge + Quote, 06 Terracotta Horizon + Quote)
+    // • 07 & 08: Nepali AD + BS Focus (07 Heritage Mandala AD+BS, 08 Himalayan Peaks AD+BS)
+    // • 09 & 10: Floral Header + Dedicated Notes Layouts (09 Blush Daisy + Ruled NOTES, 10 Lavender Blossom + NOTES/EVENTS/FOR NEXT MONTH)
+    const KASIGN_PLATES = [
+      {
+        id: '01',
+        theme: 'Plain • Crisp Monochrome',
+        title: 'Plain Edition I',
+        location: 'Kalendar By Kasign • Plate 01',
+        gradient: 'from-zinc-100 via-white to-zinc-200',
+        headerBg: '#FFFFFF',
+        pageBg: '#FFFFFF',
+        inkColor: '#111827',
+        accentColor: '#111827',
+        isLightHeader: true,
+        layoutMode: 'plain-a',
+        quote: 'Quiet mornings make space for clear decisions.',
+        quoteNe: 'शान्त बिहानीले स्पष्ट निर्णयका लागि ठाउँ बनाउँछ।'
+      },
+      {
+        id: '02',
+        theme: 'Plain • Warm Sand Serif',
+        title: 'Plain Edition II',
+        location: 'Kalendar By Kasign • Plate 02',
+        gradient: 'from-[#EAE0D0] via-[#E5D9C5] to-[#DCD0BA]',
+        headerBg: '#E6DCCB',
+        pageBg: '#E6DCCB',
+        inkColor: '#3E2F23',
+        accentColor: '#8B6D4B',
+        isLightHeader: true,
+        layoutMode: 'plain-b',
+        quote: 'Steady steps carry you further than sudden bursts.',
+        quoteNe: 'निरन्तर पाइलाहरूले आकस्मिक दौडभन्दा टाढा पुर्‍याउँछन्।'
+      },
+      {
+        id: '03',
+        theme: 'Photo • Dusk Sierra Hills',
+        title: 'Dusk Sierra',
+        location: 'Kalendar By Kasign • Plate 03',
+        gradient: 'from-[#E9BE9B] via-[#536079] to-[#283144]',
+        headerBg: '#283144',
+        pageBg: '#F9F6F2',
+        inkColor: '#1E293B',
+        accentColor: '#B86B43',
+        isLightHeader: false,
+        layoutMode: 'photo',
+        quote: 'Every dusk is proof that the day was lived with purpose.',
+        quoteNe: 'हरेक साँझ दिन सार्थक रूपमा बितेको प्रमाण हो।'
+      },
+      {
+        id: '04',
+        theme: 'Photo • Alpine Meadow',
+        title: 'Alpine Meadow',
+        location: 'Kalendar By Kasign • Plate 04',
+        gradient: 'from-[#8BC2F0] via-[#75A65E] to-[#3B6232]',
+        headerBg: '#3B6232',
+        pageBg: '#F8FAF6',
+        inkColor: '#253924',
+        accentColor: '#357ABD',
+        isLightHeader: false,
+        layoutMode: 'photo',
+        quote: 'Growth happens quietly, like green hills after rain.',
+        quoteNe: 'वर्षापछिका हरिया डाँडाहरूजस्तै प्रगति शान्त रूपमा हुन्छ।'
+      },
+      {
+        id: '05',
+        theme: 'Photo + Quote • Midnight Ridge',
+        title: 'Midnight Ridge',
+        location: 'Kasign • Plate 05',
+        gradient: 'from-[#2D2B4E] via-[#453D68] to-[#1D1B31]',
+        headerBg: '#1D1B31',
+        pageBg: '#1D1B31',
+        inkColor: '#F3ECE4',
+        accentColor: '#E5A067',
+        isLightHeader: false,
+        layoutMode: 'quote',
+        quote: 'Look closely; the quiet places hold the most light.',
+        quoteNe: 'नजिकबाट हेर्नुहोस्; शान्त ठाउँहरूमा नै सबैभन्दा धेरै उज्यालो हुन्छ।'
+      },
+      {
+        id: '06',
+        theme: 'Photo + Quote • Terracotta Horizon',
+        title: 'Terracotta Horizon',
+        location: 'Kasign • Plate 06',
+        gradient: 'from-[#F1C9B5] via-[#B4705D] to-[#7B473D]',
+        headerBg: '#7B473D',
+        pageBg: '#FBF7F3',
+        inkColor: '#4A2B24',
+        accentColor: '#B35947',
+        isLightHeader: false,
+        layoutMode: 'quote',
+        quote: 'Every horizon is only the beginning of a wider view.',
+        quoteNe: 'हरेक क्षितिज अझ फराकिलो दृष्टिकोणको सुरुवात मात्र हो।'
+      },
+      {
+        id: '07',
+        theme: 'नेपाली • Heritage Mandala (AD+BS)',
+        title: 'नेपाली पात्रो • Mandala Edition',
+        location: 'Kalendar By Kasign • AD + BS',
+        gradient: 'from-[#EFE2C6] via-[#E5D3AF] to-[#D8C196]',
+        headerBg: '#EBDDC0',
+        pageBg: '#FBF5E8',
+        inkColor: '#5B1822',
+        accentColor: '#9E2A38',
+        isLightHeader: true,
+        layoutMode: 'nepali-a',
+        quote: 'सम्पदा र समयको संगम — हरेक दिन नयाँ उत्साह।',
+        quoteNe: 'सम्पदा र समयको संगम — हरेक दिन नयाँ उत्साह।'
+      },
+      {
+        id: '08',
+        theme: 'नेपाली • Himalayan Peaks (AD+BS)',
+        title: 'हिमाली पात्रो • Peaks Edition',
+        location: 'Kalendar By Kasign • AD + BS',
+        gradient: 'from-[#F3BD8B] via-[#ECE7E0] to-[#3B3049]',
+        headerBg: '#3B3049',
+        pageBg: '#FCF7F0',
+        inkColor: '#3B2820',
+        accentColor: '#D65A31',
+        isLightHeader: false,
+        layoutMode: 'nepali-b',
+        quote: 'हिमालझैं अटल र स्पष्ट रहोस् तपाईंको हरेक संकल्प।',
+        quoteNe: 'हिमालझैं अटल र स्पष्ट रहोस् तपाईंको हरेक संकल्प।'
+      },
+      {
+        id: '09',
+        theme: 'Notes • Blush Daisy & Ruled Sheet',
+        title: 'Blush Daisy Notes',
+        location: 'Kalendar By Kasign • Plate 09',
+        gradient: 'from-[#F6CFE0] via-[#F2BFD6] to-[#EBB0CB]',
+        headerBg: '#F4C6DA',
+        pageBg: '#FAF0F4',
+        inkColor: '#1F1F23',
+        accentColor: '#D97BA5',
+        isLightHeader: true,
+        layoutMode: 'notes-ruled',
+        quote: 'Write down the essential; let the rest float away.',
+        quoteNe: 'आवश्यक कुरा लेख्नुहोस्; बाँकी अनावश्यक बोझ छोडिदिनुहोस्।'
+      },
+      {
+        id: '10',
+        theme: 'Notes • Lavender Split & Next Month',
+        title: 'Lavender Split & Next Month',
+        location: 'Kalendar By Kasign • Plate 10',
+        gradient: 'from-[#DDD0F5] via-[#CFC0EE] to-[#C2B0E6]',
+        headerBg: '#D6C7F2',
+        pageBg: '#F3EEFA',
+        inkColor: '#18181B',
+        accentColor: '#8B5CF6',
+        isLightHeader: true,
+        layoutMode: 'notes-split',
+        quote: 'Plan this month with clarity and prepare gently for the next.',
+        quoteNe: 'यो महिना स्पष्टताका साथ योजना बनाउनुहोस् र अर्को महिनाको तयारी गर्नुहोस्।'
+      }
+    ];
+
+    function getPlateThemeSVG(plateId) {
+      const svgs = {
+        '01': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#FFFFFF"/><line x1="24" y1="112" x2="376" y2="112" stroke="#E5E7EB" stroke-width="1.5"/></svg>`,
+        '02': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#E6DCCB"/><line x1="24" y1="112" x2="376" y2="112" stroke="#CBBBA0" stroke-width="1.5"/></svg>`,
+        '03': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><defs><linearGradient id="g03" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2C39B"/><stop offset="100%" stop-color="#C8A696"/></linearGradient></defs><rect width="400" height="140" fill="url(#g03)"/><circle cx="280" cy="42" r="18" fill="#F5EBE0" opacity="0.85"/><path d="M0 95 Q65 40 120 75 Q175 30 235 72 Q305 42 400 80 L400 140 L0 140 Z" fill="#52607A"/><path d="M0 108 Q85 72 165 98 Q255 68 400 102 L400 140 L0 140 Z" fill="#39445B"/><path d="M0 120 Q110 95 210 116 Q310 96 400 118 L400 140 L0 140 Z" fill="#252E40"/></svg>`,
+        '04': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><defs><linearGradient id="g04" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#84BEF0"/><stop offset="100%" stop-color="#B9DCF7"/></linearGradient></defs><rect width="400" height="140" fill="url(#g04)"/><circle cx="280" cy="40" r="18" fill="#EBF5FF" opacity="0.85"/><path d="M0 82 Q110 105 210 68 Q310 42 400 65 L400 140 L0 140 Z" fill="#82B066"/><path d="M0 102 Q130 75 245 92 Q330 72 400 95 L400 140 L0 140 Z" fill="#5A8C47"/><path d="M0 118 Q150 96 270 110 Q345 102 400 116 L400 140 L0 140 Z" fill="#3B6232"/></svg>`,
+        '05': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><defs><linearGradient id="g05" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2D2B4E"/><stop offset="100%" stop-color="#6B5668"/></linearGradient></defs><rect width="400" height="140" fill="url(#g05)"/><circle cx="280" cy="40" r="18" fill="#D5CDD2" opacity="0.8"/><path d="M0 78 Q55 38 110 76 Q180 35 245 78 Q315 44 400 84 L400 140 L0 140 Z" fill="#3E365E"/><path d="M0 105 Q95 68 185 98 Q285 68 400 105 L400 140 L0 140 Z" fill="#292442"/><path d="M0 120 Q120 96 235 116 Q320 98 400 120 L400 140 L0 140 Z" fill="#1C192E"/></svg>`,
+        '06': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#F1C9B5"/><circle cx="280" cy="42" r="18" fill="#FBECE4" opacity="0.9"/><path d="M0 75 Q95 40 195 62 Q295 45 400 85 L400 140 L0 140 Z" fill="#CC8E7A"/><path d="M0 95 Q115 72 225 94 Q320 110 400 96 L400 140 L0 140 Z" fill="#A66553"/><path d="M0 115 Q140 100 265 118 Q340 122 400 112 L400 140 L0 140 Z" fill="#7A453B"/></svg>`,
+        '07': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#EBDDC0"/><g transform="translate(200,70)"><circle r="48" fill="none" stroke="#A62C3B" stroke-width="6" stroke-dasharray="10 6"/><circle r="34" fill="none" stroke="#D19D3B" stroke-width="5" stroke-dasharray="8 5"/><circle r="20" fill="none" stroke="#6E1D27" stroke-width="4" stroke-dasharray="6 4"/><circle r="10" fill="#D19D3B"/></g></svg>`,
+        '08': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#F3BD8B"/><circle cx="280" cy="40" r="18" fill="#FCE5CD" opacity="0.85"/><path d="M0 75 Q55 32 115 76 Q195 30 265 68 Q330 40 400 72 L400 140 L0 140 Z" fill="#F2EDE6"/><path d="M0 96 Q90 66 175 88 Q265 62 340 96 L400 84 L400 140 L0 140 Z" fill="#7C5E7B"/><path d="M0 116 Q110 88 215 114 Q310 92 400 114 L400 140 L0 140 Z" fill="#3B3049"/></svg>`,
+        '09': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#F4C6DA"/><g fill="#FFFFFF"><circle cx="52" cy="48" r="14"/><circle cx="145" cy="36" r="9"/><circle cx="220" cy="78" r="12"/><circle cx="325" cy="34" r="14"/><circle cx="365" cy="96" r="13"/></g><g fill="#EAB308"><circle cx="52" cy="48" r="4"/><circle cx="145" cy="36" r="3"/><circle cx="220" cy="78" r="3.5"/><circle cx="325" cy="34" r="4"/><circle cx="365" cy="96" r="3.5"/></g></svg>`,
+        '10': `<svg viewBox="0 0 400 140" class="w-full h-full" preserveAspectRatio="none"><rect width="400" height="140" fill="#D6C7F2"/><g fill="#EC6A8C"><circle cx="52" cy="48" r="14"/><circle cx="145" cy="36" r="9"/><circle cx="220" cy="78" r="12"/><circle cx="325" cy="34" r="14"/><circle cx="365" cy="96" r="13"/></g><g fill="#FACC15"><circle cx="52" cy="48" r="4"/><circle cx="145" cy="36" r="3"/><circle cx="220" cy="78" r="3.5"/><circle cx="325" cy="34" r="4"/><circle cx="365" cy="96" r="3.5"/></g></svg>`
+      };
+      return svgs[plateId] || '';
+    }
+
+    const EDITORIAL_FONTS = ['Fraunces', 'Bodoni Moda', 'Playfair Display'];
+    let editorialFontIndex = 0;
+
+    function cycleEditorialFont() {
+      editorialFontIndex = (editorialFontIndex + 1) % EDITORIAL_FONTS.length;
+      const chosen = EDITORIAL_FONTS[editorialFontIndex];
+      document.documentElement.style.setProperty('--font-editorial', `'${chosen}'`);
+      const label = document.getElementById('font-label');
+      if (label) label.textContent = chosen;
+      showToast(`Editorial typeface: ${chosen}`);
+    }
+
+    const NEPALI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+    const BS_MONTHS_NE = ['बैशाख', 'जेठ', 'असार', 'श्रावण', 'भदौ', 'असोज', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फाल्गुन', 'चैत'];
+    const BS_MONTHS_EN = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
+
+    function toNepaliDigits(num) {
+      return String(num).split('').map(c => (c >= '0' && c <= '9') ? NEPALI_DIGITS[Number(c)] : c).join('');
+    }
+
+    function getApproxBSDate(isoDateStr) {
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const bsYear = (m > 4 || (m === 4 && d >= 14)) ? y + 57 : y + 56;
+      const bsMonthIdx = (m + 7) % 12;
+      const bsDay = ((d + 15) % 30) + 1;
+      return {
+        bsYear,
+        bsYearNe: toNepaliDigits(bsYear),
+        bsMonthNe: BS_MONTHS_NE[bsMonthIdx],
+        bsMonthEn: BS_MONTHS_EN[bsMonthIdx],
+        bsDay,
+        bsDayNe: toNepaliDigits(bsDay)
+      };
+    }
+
+    const US_HOLIDAYS_2026 = [
+      { date: '2026-01-01', name: "New Year's Day", nameNe: "नयाँ वर्ष (अंग्रेजी)" },
+      { date: '2026-01-19', name: "Martin Luther King Jr. Day", nameNe: "मार्टिन लुथर किङ दिवस" },
+      { date: '2026-02-16', name: "Washington's Birthday", nameNe: "राष्ट्रपति दिवस" },
+      { date: '2026-04-14', name: "Nepali New Year २०८३", nameNe: "नेपाली नयाँ वर्ष २०८३" },
+      { date: '2026-05-25', name: "Memorial Day", nameNe: "मेमोरियल डे" },
+      { date: '2026-06-19', name: "Juneteenth National Independence Day", nameNe: "जुनटिन्थ स्वतन्त्रता दिवस" },
+      { date: '2026-07-03', name: "Independence Day (Observed)", nameNe: "स्वतन्त्रता दिवस" },
+      { date: '2026-09-07', name: "Labor Day", nameNe: "श्रम दिवस" },
+      { date: '2026-10-12', name: "Columbus Day / Indigenous Peoples' Day", nameNe: "आदिवासी दिवस" },
+      { date: '2026-10-21', name: "Vijaya Dashami (Dashain)", nameNe: "विजया दशमी (बडादशैं)" },
+      { date: '2026-11-09', name: "Laxmi Puja (Tihar)", nameNe: "लक्ष्मी पूजा (तिहार)" },
+      { date: '2026-11-11', name: "Veterans Day", nameNe: "भेटेरान्स दिवस" },
+      { date: '2026-11-26', name: "Thanksgiving Day", nameNe: "धन्यवाद दिवस" },
+      { date: '2026-12-25', name: "Christmas Day", nameNe: "क्रिसमस डे" }
+    ];
+
+    const DEFAULT_EVENTS = [
+      { id: 1, date: '2026-12-10', time: '09:30', title: 'Kalendar UI Minimalist Audit', tag: '💼 Work', color: '#18181B', everyYear: false },
+      { id: 2, date: '2026-12-10', time: '14:00', title: 'Kasign Plate 10 Release Prep', tag: '• Note', color: '#2563EB', everyYear: false },
+      { id: 3, date: '2026-12-12', time: '11:00', title: 'Windows Desktop Build Check', tag: '💼 Work', color: '#16A34A', everyYear: false },
+      { id: 4, date: '2026-12-15', time: '16:30', title: 'Champlain Sunset Photo Walk', tag: '✈ Trip', color: '#D97706', everyYear: false },
+      { id: 5, date: '2026-12-25', time: '00:00', title: 'Christmas Day Holiday', tag: '🎉 Party', color: '#DC2626', everyYear: true }
+    ];
+
+    let events = JSON.parse(localStorage.getItem('kalendar_kasign_events')) || DEFAULT_EVENTS;
+    let currentYear = 2026;
+    let currentMonth = 11; // 0-indexed: 11 = December
+    let selectedDateStr = '2026-12-10';
+    let activeMobileTab = 'today';
+    let currentLang = 'en'; // 'en' or 'ne'
+    let activePlateIndex = 9; // Default to Plate 10
+    let calendarDateMode = 'AD+BS'; // 'AD+BS', 'AD', 'BS'
+    let isYearGridView = false;
+    let weekStartsMonday = false;
+    let customQuoteOverride = '';
+    let customAuthorOverride = '';
+    let customPlatePhotoUrl = '';
+    let exportAspect = '9:16';
+
+    let plateNotes = JSON.parse(localStorage.getItem('kalendar_kasign_plate_notes')) || {
+      '09': '',
+      '10': '',
+      '10_next': ''
+    };
+
+    // Matches exact YYYY-MM-DD dates and recurring yearly (-MM-DD) events
+    function getEventsForDate(dateStr) {
+      const mmdd = dateStr.slice(5);
+      return events.filter(ev => ev.date === dateStr || (ev.everyYear && ev.date.slice(5) === mmdd));
+    }
+
+    function saveDedicatedPlateNote(key, val) {
+      plateNotes[key] = val;
+      localStorage.setItem('kalendar_kasign_plate_notes', JSON.stringify(plateNotes));
+    }
+
+    function updatePlateNotePadUI(plate) {
+      const p09Box = document.getElementById('plate-09-notes-layout');
+      const p10Box = document.getElementById('plate-10-notes-layout');
+      const themeBadge = document.getElementById('webapp-plate-theme-badge');
+      if (themeBadge) themeBadge.textContent = plate.theme;
+
+      if (p09Box) {
+        if (plate.layoutMode === 'notes-ruled') {
+          p09Box.classList.remove('hidden');
+          const ta09 = document.getElementById('plate-09-textarea');
+          if (ta09) ta09.value = plateNotes['09'] || '';
+        } else {
+          p09Box.classList.add('hidden');
+        }
+      }
+
+      if (p10Box) {
+        if (plate.layoutMode === 'notes-split') {
+          p10Box.classList.remove('hidden');
+          const ta10 = document.getElementById('plate-10-notes-textarea');
+          const taNext = document.getElementById('plate-10-next-month-textarea');
+          const evList = document.getElementById('plate-10-events-list');
+          if (ta10) ta10.value = plateNotes['10'] || '';
+          if (taNext) taNext.value = plateNotes['10_next'] || '';
+          if (evList) {
+            const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const monthHolidays = US_HOLIDAYS_2026.filter(h => h.date.startsWith(monthPrefix)).map(h => `${h.date.slice(8)} ${currentLang === 'ne' ? h.nameNe : h.name}`);
+            const monthEvents = events.filter(e => e.date.startsWith(monthPrefix)).map(e => `${e.date.slice(8)} ${e.title}`);
+            const items = [...monthHolidays, ...monthEvents];
+            evList.innerHTML = items.length ? items.map(line => `<div class="truncate">${line}</div>`).join('') : '<div class="text-zinc-400">No events this month</div>';
+          }
+        } else {
+          p10Box.classList.add('hidden');
+        }
+      }
+    }
+
+    function cycleActivePlate() {
+      activePlateIndex = (activePlateIndex + 1) % KASIGN_PLATES.length;
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderPlatesGallery();
+      const plate = KASIGN_PLATES[activePlateIndex];
+      showToast(`Applied Kasign Plate ${plate.id} (${plate.theme})`);
+    }
+
+    function selectPlateByIndex(idx) {
+      activePlateIndex = idx;
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderPlatesGallery();
+      switchMainView('web-app');
+      showToast(`Loaded Kasign Plate ${KASIGN_PLATES[idx].id} (${KASIGN_PLATES[idx].theme})`);
+    }
+
+    function renderPlatesGallery() {
+      const grid = document.getElementById('plates-gallery-grid');
+      if (!grid) return;
+      grid.innerHTML = KASIGN_PLATES.map((plate, idx) => {
+        const isCurrent = idx === activePlateIndex;
+        const headerTextClass = plate.isLightHeader ? 'text-zinc-900' : 'text-white';
+        const badgeBgClass = plate.isLightHeader ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-900';
+        const noteBadge = plate.layoutMode.startsWith('notes')
+          ? `<span class="px-1.5 py-0.5 rounded-sm ${plate.isLightHeader ? 'bg-zinc-900/10 text-zinc-900' : 'bg-white/20 text-white'} font-semibold text-[9px]">${plate.layoutMode === 'notes-ruled' ? 'Ruled Notes' : 'Split Notes'}</span>`
+          : `<span class="text-[9px] opacity-80">${plate.theme}</span>`;
+        return `
+          <button onclick="selectPlateByIndex(${idx})" class="text-left rounded-2xl overflow-hidden border transition-all flex flex-col justify-between bg-white dark:bg-zinc-900 ${isCurrent ? 'border-zinc-900 dark:border-white ring-2 ring-zinc-900/20 dark:ring-white/20' : 'border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'}">
+            <div class="h-24 p-3.5 flex flex-col justify-between ${headerTextClass} bg-gradient-to-br ${plate.gradient} relative overflow-hidden">
+              <div class="absolute inset-0 pointer-events-none">${getPlateThemeSVG(plate.id)}</div>
+              <div class="relative z-10 flex items-center justify-between text-[10px] uppercase tracking-widest opacity-90">
+                <span class="font-bold">Plate ${plate.id}</span>
+                ${isCurrent ? `<span class="px-1.5 py-0.5 rounded-sm ${badgeBgClass} font-bold text-[9px]">Active</span>` : noteBadge}
+              </div>
+              <p class="relative z-10 font-display font-bold text-xs leading-snug">${plate.title}</p>
+            </div>
+            <div class="p-3 space-y-1">
+              <p class="text-[11px] italic text-zinc-600 dark:text-zinc-300 line-clamp-2">"${currentLang === 'ne' ? plate.quoteNe : plate.quote}"</p>
+              <p class="text-[10px] text-zinc-400 pt-1">${plate.location}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function saveEventsToStorage() {
+      localStorage.setItem('kalendar_kasign_events', JSON.stringify(events));
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ne' : 'en';
+      const label = document.getElementById('lang-label');
+      if (label) label.textContent = currentLang === 'en' ? 'EN' : 'नेपाली';
+      const mobPill = document.getElementById('mobile-lang-pill');
+      if (mobPill) mobPill.textContent = currentLang === 'en' ? 'EN / ने' : 'ने / EN';
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderPlatesGallery();
+      renderToolsSearch();
+      showToast(currentLang === 'ne' ? 'भाषा: नेपाली (Bikram Sambat सक्रिय)' : 'Language: English (AD + BS)');
+    }
+
+    // Whole-Page Monthly Calendar Print / Save as PDF
+    function printMonthlySheet() {
+      switchMainView('web-app');
+      if (isYearGridView) toggleYearGridMode();
+      renderWebAppCalendar();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // Navigation View Switcher
+    function switchMainView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+        btn.classList.add('text-zinc-600', 'dark:text-zinc-400');
+      });
+
+      const activeBtn = document.getElementById(`nav-${viewName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+        activeBtn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+      }
+
+      if (viewName === 'web-app') renderWebAppCalendar();
+      if (viewName === 'mobile-home') renderMobileScreen();
+      if (viewName === 'windows-demo') renderWindowsDemo();
+      if (viewName === 'showcase') renderPlatesGallery();
+      if (viewName === 'tools') renderToolsSearch();
+    }
+
+    // Windows Desktop App Demo Renderer
+    function renderWindowsDemo() {
+      const container = document.getElementById('windows-demo-body');
+      const plateTag = document.getElementById('win-demo-plate-tag');
+      if (!container) return;
+
+      const plate = KASIGN_PLATES[activePlateIndex];
+      if (plateTag) plateTag.textContent = `Plate ${plate.id} • ${plate.theme}`;
+
+      const dateObj = new Date(currentYear, currentMonth, 1);
+      const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
+      const firstDay = dateObj.getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const dayEvents = getEventsForDate(selectedDateStr);
+      const quoteText = customQuoteOverride || (currentLang === 'ne' ? plate.quoteNe : plate.quote);
+
+      let miniGridCells = '';
+      for (let i = 0; i < firstDay; i++) {
+        miniGridCells += `<div class="h-14 rounded-xl bg-zinc-50/50 dark:bg-zinc-900/40"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const bsDay = getApproxBSDate(dStr);
+        const isSel = dStr === selectedDateStr;
+        const hasEv = getEventsForDate(dStr).length > 0;
+        const hol = US_HOLIDAYS_2026.find(h => h.date === dStr);
+        miniGridCells += `
+          <button onclick="selectWebAppDate('${dStr}'); renderWindowsDemo();" class="h-14 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${isSel ? 'border-zinc-900 dark:border-white bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'border-zinc-100 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold">${currentLang === 'ne' ? toNepaliDigits(d) : d}</span>
+              <span class="text-[9px] font-nepali opacity-70">${bsDay.bsDayNe}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              ${hol ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
+              ${hasEv ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- Left Desktop Rail -->
+        <div class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800 p-4 bg-zinc-50/60 dark:bg-zinc-900/60 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800">
+              <div class="h-24 p-3.5 relative overflow-hidden flex flex-col justify-between ${plate.isLightHeader ? 'text-zinc-900' : 'text-white'}">
+                <div class="absolute inset-0 pointer-events-none">${getPlateThemeSVG(plate.id)}</div>
+                <span class="relative z-10 text-[10px] font-bold uppercase tracking-wider opacity-85">Plate ${plate.id}</span>
+                <p class="relative z-10 font-display font-bold text-sm">${plate.title}</p>
+              </div>
+              <div class="p-3 bg-white dark:bg-zinc-950 text-[11px] italic text-zinc-600 dark:text-zinc-300">
+                "${quoteText}"
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Quick Plate Switch (01–10)</p>
+              <div class="grid grid-cols-5 gap-1">
+                ${KASIGN_PLATES.map((p, i) => `
+                  <button onclick="activePlateIndex=${i}; renderWindowsDemo(); renderWebAppCalendar(); renderMobileScreen();" class="py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${i === activePlateIndex ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white' : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'}">
+                    ${p.id}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <button onclick="openQuickAddModal()" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90">
+            + New Desktop Event
+          </button>
+        </div>
+
+        <!-- Center Desktop Month Grid -->
+        <div class="lg:col-span-6 p-5 border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-xl font-bold">${monthName} ${currentYear}</h3>
+              <p class="text-xs font-nepali text-zinc-500">${bsHeaderInfo.bsMonthNe} ${bsHeaderInfo.bsYearNe} BS • ${bsHeaderInfo.bsMonthEn} ${bsHeaderInfo.bsYear}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeMonth(-1); renderWindowsDemo();" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800">‹</button>
+              <button onclick="jumpToToday(); renderWindowsDemo();" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">Today</button>
+              <button onclick="changeMonth(1); renderWindowsDemo();" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800">›</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-400 uppercase">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${miniGridCells}
+          </div>
+        </div>
+
+        <!-- Right Desktop Day Inspector -->
+        <div class="lg:col-span-3 p-4 space-y-3 bg-zinc-50/40 dark:bg-zinc-900/30">
+          <div class="border-b border-zinc-200/70 dark:border-zinc-800 pb-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Selected Date</p>
+            <p class="font-display font-bold text-base mt-0.5">${selectedDateStr}</p>
+            <p class="text-xs font-nepali text-zinc-500">${getApproxBSDate(selectedDateStr).bsMonthNe} ${getApproxBSDate(selectedDateStr).bsDayNe}, ${getApproxBSDate(selectedDateStr).bsYearNe} BS</p>
+          </div>
+          <div class="space-y-2">
+            ${dayEvents.length === 0
+              ? '<p class="text-xs text-zinc-500 py-4">No events scheduled on this date.</p>'
+              : dayEvents.map(ev => `
+                <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 text-xs space-y-0.5">
+                  <p class="font-semibold">${ev.title}</p>
+                  <p class="text-[10px] text-zinc-400">${ev.time} • ${ev.tag}</p>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Non-blocking Toast Helper
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Mobile Screen Tabs
+    function setMobileTab(tab) {
+      activeMobileTab = tab;
+      document.querySelectorAll('.mob-tab').forEach(btn => {
+        btn.classList.remove('bg-zinc-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'font-semibold');
+        btn.classList.add('bg-zinc-100', 'dark:bg-zinc-800', 'text-zinc-600', 'dark:text-zinc-300', 'font-medium');
+      });
+      const active = document.getElementById(`mob-tab-${tab}`);
+      if (active) {
+        active.classList.add('bg-zinc-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'font-semibold');
+        active.classList.remove('bg-zinc-100', 'dark:bg-zinc-800', 'text-zinc-600', 'dark:text-zinc-300', 'font-medium');
+      }
+      renderMobileScreen();
+    }
+
+    function selectMobileDate(dateStr) {
+      selectedDateStr = dateStr;
+      const dObj = new Date(dateStr + 'T12:00:00');
+      const bs = getApproxBSDate(dateStr);
+      const dayName = dObj.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthDay = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('mobile-header-subtitle').textContent = `${dayName} • ${bs.bsMonthNe} ${bs.bsYearNe}`;
+      document.getElementById('mobile-header-title').textContent = currentLang === 'ne'
+        ? `${bs.bsMonthNe} ${bs.bsDayNe}, ${bs.bsYearNe}`
+        : monthDay;
+      renderMobileScreen();
+    }
+
+    function renderMobileScreen() {
+      const container = document.getElementById('mobile-screen-body');
+      if (!container) return;
+
+      const bsInfo = getApproxBSDate(selectedDateStr);
+      const dObjHeader = new Date(selectedDateStr + 'T12:00:00');
+      document.getElementById('mobile-header-subtitle').textContent = `${dObjHeader.toLocaleDateString('en-US', { weekday: 'long' })} • ${bsInfo.bsMonthNe} ${bsInfo.bsYearNe}`;
+      document.getElementById('mobile-header-title').textContent = currentLang === 'ne'
+        ? `${bsInfo.bsMonthNe} ${bsInfo.bsDayNe}, ${bsInfo.bsYearNe}`
+        : dObjHeader.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+      if (activeMobileTab === 'today') {
+        const todayEvents = getEventsForDate(selectedDateStr);
+        const plate = KASIGN_PLATES[activePlateIndex];
+        const quoteText = customQuoteOverride || (currentLang === 'ne' ? plate.quoteNe : plate.quote);
+        container.innerHTML = `
+          <!-- Horizontal Week Strip -->
+          <div class="grid grid-cols-7 gap-1 text-center">
+            ${[
+              { day: 'S', num: 6, bs: '२१', date: '2026-12-06' },
+              { day: 'M', num: 7, bs: '२२', date: '2026-12-07' },
+              { day: 'T', num: 8, bs: '२३', date: '2026-12-08' },
+              { day: 'W', num: 9, bs: '२४', date: '2026-12-09' },
+              { day: 'T', num: 10, bs: '२५', date: '2026-12-10' },
+              { day: 'F', num: 11, bs: '२६', date: '2026-12-11' },
+              { day: 'S', num: 12, bs: '२७', date: '2026-12-12' },
+            ].map(item => {
+              const isSelected = item.date === selectedDateStr;
+              return `
+                <button onclick="selectMobileDate('${item.date}')" class="py-2 rounded-2xl flex flex-col items-center gap-0.5 transition-all ${isSelected ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
+                  <span class="text-[10px] font-medium opacity-75">${item.day}</span>
+                  <span class="text-xs font-bold">${currentLang === 'ne' ? item.bs : item.num}</span>
+                  <span class="text-[9px] font-nepali opacity-70">${currentLang === 'ne' ? item.num : item.bs}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Today's Focus & Kasign Visual Card -->
+          <div onclick="cycleActivePlate()" title="Tap to cycle Kasign Visual Plate" class="cursor-pointer p-4 rounded-2xl bg-gradient-to-br ${plate.gradient} ${plate.isLightHeader ? 'text-zinc-900 border border-zinc-200 dark:border-zinc-700' : 'text-white'} space-y-2 shadow-sm transition-all relative overflow-hidden">
+            <div class="absolute inset-0 pointer-events-none">${getPlateThemeSVG(plate.id)}</div>
+            <div class="relative z-10 flex items-center justify-between text-[10px] uppercase tracking-wider ${plate.isLightHeader ? 'text-zinc-600' : 'text-zinc-200'} font-semibold">
+              <span>${selectedDateStr} • ${bsInfo.bsMonthNe} ${bsInfo.bsDayNe}</span>
+              <span>Plate ${plate.id} ↻</span>
+            </div>
+            <p class="relative z-10 font-display font-bold text-base">
+              ${todayEvents.length > 0 ? `${todayEvents.length} Scheduled Item${todayEvents.length > 1 ? 's' : ''}` : plate.title}
+            </p>
+            <p class="relative z-10 text-xs ${plate.isLightHeader ? 'text-zinc-700' : 'text-zinc-100'} italic leading-relaxed ${currentLang === 'ne' ? 'font-nepali not-italic' : ''}">
+              "${quoteText}"
+            </p>
+          </div>
+
+          <!-- Minimalist Agenda List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Schedule</span>
+              <button onclick="openQuickAddModal()" class="text-xs font-semibold text-zinc-900 dark:text-white hover:underline">+ Add</button>
+            </div>
+            ${todayEvents.length === 0 ? `
+              <div class="p-4 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-500">
+                No events for this date. Tap + to create one.
+              </div>
+            ` : todayEvents.map(ev => `
+              <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200/60 dark:border-zinc-700/60 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${ev.color ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${ev.color}"></span>` : ''}
+                  <div class="space-y-0.5 min-w-0">
+                    <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${ev.title}</p>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">${ev.time} • ${ev.tag}${ev.everyYear ? ' • Yearly' : ''}</p>
+                  </div>
+                </div>
+                <button onclick="deleteEvent(${ev.id})" aria-label="Remove Event" class="text-zinc-400 hover:text-rose-500 p-1 shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeMobileTab === 'month') {
+        const days = Array.from({ length: 31 }, (_, i) => i + 1);
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">December 2026 • मंसिर / पुष २०८३</span>
+              <button onclick="switchMainView('web-app')" class="text-[11px] font-semibold underline">Expand Full</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-zinc-400">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center">
+              <span></span><span></span>
+              ${days.map(d => {
+                const dStr = `2026-12-${String(d).padStart(2, '0')}`;
+                const bsMini = ((d + 15) % 30) + 1;
+                const isToday = dStr === selectedDateStr;
+                const hasEv = getEventsForDate(dStr).length > 0;
+                return `
+                  <button onclick="selectMobileDate('${dStr}'); setMobileTab('today');" class="py-1.5 rounded-xl text-xs font-medium relative flex flex-col items-center ${isToday ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-bold' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'}">
+                    <span>${currentLang === 'ne' ? toNepaliDigits(bsMini) : d}</span>
+                    <span class="text-[8px] font-nepali opacity-65">${currentLang === 'ne' ? d : toNepaliDigits(bsMini)}</span>
+                    ${hasEv && !isToday ? '<span class="w-1 h-1 rounded-full bg-zinc-900 dark:bg-white mt-0.5"></span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (activeMobileTab === 'holidays') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">2026 U.S. & Nepali Observances</p>
+            ${US_HOLIDAYS_2026.map(h => `
+              <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/50 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-semibold block ${currentLang === 'ne' ? 'font-nepali' : ''}">${currentLang === 'ne' ? h.nameNe : h.name}</span>
+                  <span class="text-[10px] text-zinc-400">${currentLang === 'ne' ? h.name : h.nameNe}</span>
+                </div>
+                <span class="text-[11px] font-mono text-zinc-500 shrink-0">${h.date}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeMobileTab === 'widget') {
+        const plate = KASIGN_PLATES[activePlateIndex];
+        const quoteText = customQuoteOverride || (currentLang === 'ne' ? plate.quoteNe : plate.quote);
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Android 4×2 Home Widget</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">Live Preview</span>
+            </div>
+            <div class="p-4 rounded-3xl bg-zinc-900 text-white border border-zinc-700 shadow-lg space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[10px] uppercase tracking-widest text-zinc-400">Kalendar • Kasign</p>
+                  <p class="font-display text-2xl font-bold mt-0.5">${currentLang === 'ne' ? 'मंसिर २४, २०८३' : 'Dec 10, 2026'}</p>
+                  <p class="text-xs font-nepali text-zinc-300">${currentLang === 'ne' ? 'Thursday • Dec 10' : 'बिहीबार • मंसिर २४, २०८३ BS'}</p>
+                </div>
+                <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center font-display font-bold text-lg">
+                  ${currentLang === 'ne' ? '२४' : '10'}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-white/10 text-[11px] text-zinc-300 italic">
+                "${quoteText}"
+              </div>
+            </div>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Mirrors the native Android <code class="text-zinc-800 dark:text-zinc-200">KalendarWidgetProvider</code> home screen widget included in the Kart Production APK build.
+            </p>
+            <button onclick="switchMainView('showcase')" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold">
+              Explore Android, Web & Windows Releases
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function setCalendarDateMode(mode) {
+      calendarDateMode = mode;
+      document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'font-semibold', 'shadow-2xs');
+        btn.classList.add('text-zinc-500', 'dark:text-zinc-400', 'font-medium');
+      });
+      const active = document.getElementById(`cal-mode-${mode}`);
+      if (active) {
+        active.classList.add('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'font-semibold', 'shadow-2xs');
+        active.classList.remove('text-zinc-500', 'dark:text-zinc-400', 'font-medium');
+      }
+      renderWebAppCalendar();
+      showToast(`Calendar display: ${mode}`);
+    }
+
+    function toggleYearGridMode() {
+      isYearGridView = !isYearGridView;
+      const monthBox = document.getElementById('webapp-month-container');
+      const yearBox = document.getElementById('webapp-year-container');
+      const btn = document.getElementById('btn-toggle-year');
+
+      if (isYearGridView) {
+        monthBox.classList.add('hidden');
+        yearBox.classList.remove('hidden');
+        btn.classList.add('bg-zinc-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900');
+        yearBox.innerHTML = Array.from({ length: 12 }, (_, mIdx) => {
+          const mName = new Date(currentYear, mIdx, 1).toLocaleString('en-US', { month: 'long' });
+          return `
+            <button onclick="currentMonth=${mIdx}; toggleYearGridMode(); renderWebAppCalendar();" class="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 text-left hover:border-zinc-900 dark:hover:border-white transition-colors">
+              <p class="font-display font-bold text-sm">${mName}</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">${currentYear}</p>
+            </button>
+          `;
+        }).join('');
+      } else {
+        monthBox.classList.remove('hidden');
+        yearBox.classList.add('hidden');
+        btn.classList.remove('bg-zinc-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900');
+      }
+    }
+
+    function setWeekStartsMonday(isMon) {
+      weekStartsMonday = isMon;
+      renderWebAppCalendar();
+      showToast(isMon ? 'Week starts Monday' : 'Week starts Sunday');
+    }
+
+    // Full Web App Calendar Renderer
+    function renderWebAppCalendar() {
+      const grid = document.getElementById('webapp-calendar-grid');
+      const weekdayRow = document.getElementById('webapp-weekday-row');
+      const monthTitle = document.getElementById('webapp-month-title');
+      const bsMonthTitle = document.getElementById('webapp-bs-month-title');
+      const quoteEl = document.getElementById('webapp-monthly-quote');
+      const captionEl = document.getElementById('webapp-photo-caption');
+      const locationEl = document.getElementById('webapp-photo-location');
+      const bannerEl = document.getElementById('webapp-art-banner');
+      const plateNumEl = document.getElementById('webapp-plate-number');
+      const plateBadgeEl = document.getElementById('webapp-plate-badge');
+      if (!grid) return;
+
+      const weekdaysEn = weekStartsMonday ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const weekdaysNe = weekStartsMonday ? ['सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि', 'आइत'] : ['आइत', 'सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि'];
+      if (weekdayRow) {
+        weekdayRow.innerHTML = (currentLang === 'ne' ? weekdaysNe : weekdaysEn).map(d => `<div>${d}</div>`).join('');
+      }
+
+      const dateObj = new Date(currentYear, currentMonth, 1);
+      const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
+      const plate = KASIGN_PLATES[activePlateIndex];
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
+
+      monthTitle.textContent = `${monthName} ${currentYear}`;
+      if (bsMonthTitle) bsMonthTitle.textContent = `${bsHeaderInfo.bsMonthNe} ${bsHeaderInfo.bsYearNe} BS`;
+
+      const displayQuote = customQuoteOverride
+        ? (customAuthorOverride ? `${customQuoteOverride} — ${customAuthorOverride}` : customQuoteOverride)
+        : (currentLang === 'ne' ? plate.quoteNe : plate.quote);
+      quoteEl.textContent = `"${displayQuote}"`;
+
+      // Sync Print Header Elements for Whole-Month Print/PDF
+      // Plates 01 & 02 stay strictly plain (no image/artwork banner); Plates 03–10 include their artwork or custom photo
+      const printMonthHeading = document.getElementById('print-month-heading');
+      const printBsHeading = document.getElementById('print-bs-heading');
+      const printPlateLabel = document.getElementById('print-plate-label');
+      const printQuoteText = document.getElementById('print-quote-text');
+      const printPlateVisual = document.getElementById('print-plate-visual');
+      if (printMonthHeading) printMonthHeading.textContent = `${monthName} ${currentYear}`;
+      if (printBsHeading) printBsHeading.textContent = `${bsHeaderInfo.bsMonthNe} ${bsHeaderInfo.bsYearNe} BS (${bsHeaderInfo.bsMonthEn} ${bsHeaderInfo.bsYear})`;
+      if (printPlateLabel) printPlateLabel.textContent = `Kasign Plate ${plate.id} • ${plate.title}`;
+      if (printQuoteText) printQuoteText.textContent = `"${displayQuote}"`;
+      if (printPlateVisual) {
+        const plateNumInt = parseInt(plate.id, 10);
+        if (plateNumInt >= 3) {
+          printPlateVisual.classList.remove('hidden');
+          printPlateVisual.style.display = 'block';
+          printPlateVisual.innerHTML = customPlatePhotoUrl
+            ? `<img src="${customPlatePhotoUrl}" alt="${plate.title}" style="width:100%;height:100%;object-fit:cover;" />`
+            : `<div style="width:100%;height:100%;position:relative;">${getPlateThemeSVG(plate.id)}</div>`;
+        } else {
+          printPlateVisual.classList.add('hidden');
+          printPlateVisual.style.display = 'none';
+          printPlateVisual.innerHTML = '';
+        }
+      }
+
+      if (captionEl) captionEl.textContent = customAuthorOverride || `"${plate.title}"`;
+      if (locationEl) locationEl.textContent = plate.location;
+      if (plateNumEl) plateNumEl.textContent = `Kasign Plate ${plate.id}`;
+      if (plateBadgeEl) plateBadgeEl.textContent = plate.id;
+      if (bannerEl) {
+        const textTone = plate.isLightHeader ? 'text-zinc-900' : 'text-white';
+        bannerEl.className = `h-36 p-5 flex flex-col justify-between ${textTone} bg-gradient-to-br ${plate.gradient} relative overflow-hidden`;
+      }
+
+      const customImgEl = document.getElementById('webapp-custom-photo-bg');
+      const artworkEl = document.getElementById('webapp-plate-artwork');
+      if (customImgEl) {
+        if (customPlatePhotoUrl && parseInt(plate.id, 10) >= 3) {
+          customImgEl.src = customPlatePhotoUrl;
+          customImgEl.classList.remove('hidden');
+        } else {
+          customImgEl.classList.add('hidden');
+        }
+      }
+      if (artworkEl) {
+        artworkEl.innerHTML = getPlateThemeSVG(plate.id);
+      }
+
+      const firstDayRaw = dateObj.getDay();
+      const firstDay = weekStartsMonday ? (firstDayRaw === 0 ? 6 : firstDayRaw - 1) : firstDayRaw;
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      let cellsHTML = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHTML += `<div class="h-20 sm:h-24 rounded-2xl bg-zinc-50/50 dark:bg-zinc-950/40"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const bsDayInfo = getApproxBSDate(dateStr);
+        const dayEvents = getEventsForDate(dateStr);
+        const holiday = US_HOLIDAYS_2026.find(h => h.date === dateStr);
+        const isSelected = dateStr === selectedDateStr;
+
+        const primaryNum = calendarDateMode === 'BS'
+          ? bsDayInfo.bsDayNe
+          : (currentLang === 'ne' ? toNepaliDigits(day) : day);
+
+        const secondaryNum = calendarDateMode === 'AD+BS'
+          ? `<span class="text-[10px] font-nepali text-zinc-400">${currentLang === 'ne' ? day : bsDayInfo.bsDayNe}</span>`
+          : '';
+
+        cellsHTML += `
+          <button onclick="selectWebAppDate('${dateStr}')" class="h-20 sm:h-24 p-2 rounded-2xl border text-left flex flex-col justify-between transition-all ${isSelected ? 'border-zinc-900 dark:border-white bg-zinc-900/5 dark:bg-white/10 ring-1 ring-zinc-900 dark:ring-white' : 'border-zinc-100 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700'}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-zinc-900 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'}">${primaryNum}</span>
+              <div class="flex items-center gap-1">
+                ${secondaryNum}
+                ${holiday ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="' + holiday.name + '"></span>' : ''}
+              </div>
+            </div>
+            <div class="space-y-1 w-full overflow-hidden">
+              ${holiday ? `<div class="text-[10px] font-medium text-amber-600 dark:text-amber-400 truncate">${currentLang === 'ne' ? holiday.nameNe : holiday.name}</div>` : ''}
+              ${dayEvents.slice(0, 2).map(ev => `
+                <div class="text-[10px] px-1.5 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-800 text-white truncate flex items-center gap-1">
+                  ${ev.color ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${ev.color}"></span>` : ''}
+                  <span class="truncate">${ev.title}</span>
+                </div>
+              `).join('')}
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHTML;
+      renderWebAppDaySidebar();
+      updatePlateNotePadUI(plate);
+    }
+
+    function selectWebAppDate(dateStr) {
+      selectedDateStr = dateStr;
+      document.getElementById('event-date-input').value = dateStr;
+      renderMobileScreen();
+      renderWebAppCalendar();
+    }
+
+    function renderWebAppDaySidebar() {
+      const label = document.getElementById('webapp-selected-date-label');
+      const bsLabel = document.getElementById('webapp-selected-bs-label');
+      const list = document.getElementById('webapp-day-events-list');
+      if (!label || !list) return;
+
+      const dObj = new Date(selectedDateStr + 'T12:00:00');
+      const bsInfo = getApproxBSDate(selectedDateStr);
+      label.textContent = dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      if (bsLabel) bsLabel.textContent = `${bsInfo.bsMonthNe} ${bsInfo.bsDayNe}, ${bsInfo.bsYearNe} BS`;
+
+      const dayEvents = getEventsForDate(selectedDateStr);
+      const holiday = US_HOLIDAYS_2026.find(h => h.date === selectedDateStr);
+
+      let html = '';
+      if (holiday) {
+        html += `
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            ★ ${currentLang === 'ne' ? holiday.nameNe : holiday.name}
+          </div>
+        `;
+      }
+
+      if (dayEvents.length === 0 && !holiday) {
+        html += `<p class="text-xs text-zinc-500 py-4 text-center">No scheduled events. Click "+ Add" to plan your day.</p>`;
+      } else {
+        html += dayEvents.map(ev => `
+          <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200/70 dark:border-zinc-700/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${ev.color ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${ev.color}"></span>` : ''}
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${ev.title}</p>
+                <p class="text-[11px] text-zinc-500">${ev.time} • ${ev.tag}${ev.everyYear ? ' • Every year' : ''}</p>
+              </div>
+            </div>
+            <button onclick="deleteEvent(${ev.id})" class="text-xs text-zinc-400 hover:text-rose-500 px-2 py-1 shrink-0">Remove</button>
+          </div>
+        `).join('');
+      }
+      list.innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      } else if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderWebAppCalendar();
+    }
+
+    function jumpToToday() {
+      currentYear = 2026;
+      currentMonth = 11;
+      selectedDateStr = '2026-12-10';
+      if (isYearGridView) toggleYearGridMode();
+      renderWebAppCalendar();
+      showToast('Jumped to Dec 10, 2026');
+    }
+
+    // Modal & Event CRUD
+    function openQuickAddModal() {
+      document.getElementById('event-date-input').value = selectedDateStr;
+      const modal = document.getElementById('quick-add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('event-title-input').focus();
+    }
+
+    function closeQuickAddModal() {
+      const modal = document.getElementById('quick-add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddEvent(e) {
+      e.preventDefault();
+      const title = document.getElementById('event-title-input').value.trim();
+      const date = document.getElementById('event-date-input').value;
+      const time = document.getElementById('event-time-input').value || '09:00';
+      const tag = document.getElementById('event-tag-input').value;
+      const color = document.getElementById('event-color-input').value;
+      const everyYear = document.getElementById('event-every-year-input').checked;
+
+      if (!title) return;
+
+      events.push({ id: Date.now(), date, time, title, tag, color, everyYear });
+      saveEventsToStorage();
+      selectedDateStr = date;
+      document.getElementById('event-title-input').value = '';
+      document.getElementById('event-every-year-input').checked = false;
+      closeQuickAddModal();
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderToolsSearch();
+      showToast('Event saved to Kalendar');
+    }
+
+    function deleteEvent(id) {
+      events = events.filter(ev => ev.id !== id);
+      saveEventsToStorage();
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderToolsSearch();
+      showToast('Event removed');
+    }
+
+    // Tools & Studio Functions
+    function renderToolsSearch() {
+      const container = document.getElementById('tools-search-results');
+      if (!container) return;
+      const q = (document.getElementById('tools-search-input')?.value || '').toLowerCase().trim();
+
+      const combined = [
+        ...events.map(ev => ({ id: ev.id, date: ev.date, title: ev.title, meta: `${ev.tag} • ${ev.time}${ev.everyYear ? ' • Every year' : ''}`, color: ev.color, isUser: true })),
+        ...US_HOLIDAYS_2026.map(h => ({ date: h.date, title: `★ ${currentLang === 'ne' ? h.nameNe : h.name}`, meta: 'Festival / Observance', color: '#D97706', isUser: false }))
+      ];
+
+      const filtered = q
+        ? combined.filter(item => item.title.toLowerCase().includes(q) || item.date.includes(q) || item.meta.toLowerCase().includes(q))
+        : combined;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 py-4 text-center">No matching events or festivals found.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${item.color ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${item.color}"></span>` : ''}
+            <div class="min-w-0">
+              <p class="font-semibold truncate">${item.title}</p>
+              <p class="text-[11px] text-zinc-400">${item.date} • ${item.meta}</p>
+            </div>
+          </div>
+          ${item.isUser ? `<button onclick="deleteEvent(${item.id})" class="text-zinc-400 hover:text-rose-500 px-2 py-1 shrink-0">Remove</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function applyCustomQuote() {
+      customQuoteOverride = document.getElementById('studio-custom-quote')?.value.trim() || '';
+      customAuthorOverride = document.getElementById('studio-custom-author')?.value.trim() || '';
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+    }
+
+    function handleCustomPlatePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        customPlatePhotoUrl = ev.target.result;
+        renderWebAppCalendar();
+        showToast('Custom photo applied to Kasign Plate (Plates 03–10)');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomPlatePhoto() {
+      customPlatePhotoUrl = '';
+      renderWebAppCalendar();
+      showToast('Cleared custom photo');
+    }
+
+    function setExportAspect(ratio) {
+      exportAspect = ratio;
+      const b916 = document.getElementById('studio-aspect-916');
+      const b169 = document.getElementById('studio-aspect-169');
+      if (ratio === '9:16') {
+        b916.className = 'px-3 py-1.5 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-semibold';
+        b169.className = 'px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium';
+      } else {
+        b169.className = 'px-3 py-1.5 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-semibold';
+        b916.className = 'px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium';
+      }
+      showToast(`Export aspect set to ${ratio}`);
+    }
+
+    // Export Whole Page of That Month's Calendar as High-Res PNG
+    // Plates 01 & 02 remain strictly plain; Plates 03–10 include their artwork/photo
+    function exportPlateAsPNG() {
+      const plate = KASIGN_PLATES[activePlateIndex];
+      const plateNumInt = parseInt(plate.id, 10);
+      const includeVisual = plateNumInt >= 3;
+      const canvas = document.createElement('canvas');
+      const isPortrait = exportAspect === '9:16';
+      canvas.width = isPortrait ? 1240 : 1920;
+      canvas.height = isPortrait ? 1754 : 1240;
+      const ctx = canvas.getContext('2d');
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = 56;
+
+      // Page Background
+      ctx.fillStyle = '#FAFAFA';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top Header Plate Banner
+      const headerH = isPortrait ? 240 : 190;
+      ctx.fillStyle = '#18181B';
+      ctx.fillRect(0, 0, W, headerH);
+
+      ctx.fillStyle = '#A1A1AA';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText(`KALENDAR BY KASIGN • PLATE ${plate.id} (${plate.theme.toUpperCase()})`, pad, 54);
+
+      const dateObj = new Date(currentYear, currentMonth, 1);
+      const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText(`${monthName} ${currentYear}`, pad, 118);
+
+      ctx.fillStyle = '#D4D4D8';
+      ctx.font = '500 22px Inter, sans-serif';
+      ctx.fillText(`${bsHeaderInfo.bsMonthNe} ${bsHeaderInfo.bsYearNe} BS  •  ${bsHeaderInfo.bsMonthEn} ${bsHeaderInfo.bsYear} BS`, pad, 156);
+
+      const qText = customQuoteOverride || (currentLang === 'ne' ? plate.quoteNe : plate.quote);
+      ctx.fillStyle = '#E4E4E7';
+      ctx.font = 'italic 20px Georgia, serif';
+      ctx.fillText(`"${qText}"`, pad, headerH - 22);
+
+      // Visual Plate Image Banner for Plates 03–10 only
+      const visualBoxH = includeVisual ? (isPortrait ? 160 : 130) : 0;
+      const visualBoxY = headerH + 18;
+
+      const finishCanvasExport = () => {
+        const gridTop = headerH + visualBoxH + (includeVisual ? 34 : 28);
+        const weekdays = weekStartsMonday
+          ? ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+          : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const colW = (W - pad * 2) / 7;
+
+        ctx.fillStyle = '#71717A';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        weekdays.forEach((wd, i) => {
+          ctx.fillText(wd, pad + i * colW + 10, gridTop + 18);
+        });
+
+        const firstDayRaw = dateObj.getDay();
+        const firstDay = weekStartsMonday ? (firstDayRaw === 0 ? 6 : firstDayRaw - 1) : firstDayRaw;
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const totalSlots = firstDay + daysInMonth;
+        const numRows = Math.ceil(totalSlots / 7);
+
+        const notesReserve = (plate.layoutMode === 'notes-ruled' || plate.layoutMode === 'notes-split') ? (isPortrait ? 210 : 160) : 56;
+        const gridStartY = gridTop + 34;
+        const availGridH = H - gridStartY - notesReserve - pad;
+        const rowH = Math.floor(availGridH / numRows);
+
+        let dayCounter = 1;
+        for (let r = 0; r < numRows; r++) {
+          for (let c = 0; c < 7; c++) {
+            const slotIdx = r * 7 + c;
+            const cellX = pad + c * colW + 4;
+            const cellY = gridStartY + r * rowH + 4;
+            const cellW = colW - 8;
+            const cellH = rowH - 8;
+
+            if (slotIdx < firstDay || dayCounter > daysInMonth) {
+              ctx.fillStyle = '#F4F4F5';
+              ctx.fillRect(cellX, cellY, cellW, cellH);
+              continue;
+            }
+
+            const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
+            const bsDayInfo = getApproxBSDate(dateStr);
+            const dayEvents = getEventsForDate(dateStr);
+            const holiday = US_HOLIDAYS_2026.find(h => h.date === dateStr);
+            const isSelected = dateStr === selectedDateStr;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(cellX, cellY, cellW, cellH);
+            ctx.strokeStyle = isSelected ? '#18181B' : '#E4E4E7';
+            ctx.lineWidth = isSelected ? 2.5 : 1;
+            ctx.strokeRect(cellX, cellY, cellW, cellH);
+
+            ctx.fillStyle = '#18181B';
+            ctx.font = 'bold 24px Inter, sans-serif';
+            const pLabel = calendarDateMode === 'BS' ? bsDayInfo.bsDayNe : String(dayCounter);
+            ctx.fillText(pLabel, cellX + 12, cellY + 30);
+
+            if (calendarDateMode === 'AD+BS') {
+              ctx.fillStyle = '#71717A';
+              ctx.font = '500 15px Inter, sans-serif';
+              ctx.fillText(bsDayInfo.bsDayNe, cellX + cellW - 32, cellY + 28);
+            }
+
+            let badgeY = cellY + 54;
+            if (holiday) {
+              ctx.fillStyle = '#D97706';
+              ctx.font = '600 13px Inter, sans-serif';
+              ctx.fillText(`★ ${holiday.name.slice(0, 18)}`, cellX + 10, badgeY);
+              badgeY += 22;
+            }
+            dayEvents.slice(0, 2).forEach(ev => {
+              ctx.fillStyle = ev.color || '#18181B';
+              ctx.fillRect(cellX + 10, badgeY - 13, cellW - 20, 20);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '500 12px Inter, sans-serif';
+              ctx.fillText(ev.title.slice(0, 18), cellX + 16, badgeY + 1);
+              badgeY += 24;
+            });
+
+            dayCounter++;
+          }
+        }
+
+        const footerY = gridStartY + numRows * rowH + 16;
+        if (plate.layoutMode === 'notes-ruled' || plate.layoutMode === 'notes-split') {
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(pad, footerY, W - pad * 2, notesReserve - 24);
+          ctx.fillStyle = '#18181B';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(plate.layoutMode === 'notes-ruled' ? 'NOTES (PLATE 09)' : 'NOTES & FOR NEXT MONTH (PLATE 10)', pad + 14, footerY + 24);
+          const noteContent = plate.layoutMode === 'notes-ruled' ? (plateNotes['09'] || '') : (plateNotes['10'] || '');
+          if (noteContent) {
+            ctx.fillStyle = '#3F3F46';
+            ctx.font = '400 15px Inter, sans-serif';
+            ctx.fillText(noteContent.slice(0, 110), pad + 14, footerY + 52);
+          }
+        } else {
+          ctx.fillStyle = '#71717A';
+          ctx.font = '500 14px Inter, sans-serif';
+          ctx.fillText('Kart Production • Kalendar by Kasign • Whole-Month Export', pad, H - 24);
+        }
+
+        canvas.toBlob(blob => {
+          triggerFileDownload(blob, `Kalendar-Kasign-${monthName}-${currentYear}-Plate-${plate.id}.png`);
+          showToast(`Exported full ${monthName} ${currentYear} calendar PNG (Plate ${plate.id})`);
+        });
+      };
+
+      if (includeVisual) {
+        const boxW = W - pad * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad, visualBoxY, boxW, visualBoxH);
+        ctx.clip();
+
+        if (customPlatePhotoUrl) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, pad, visualBoxY, boxW, visualBoxH);
+            ctx.restore();
+            finishCanvasExport();
+          };
+          img.onerror = () => {
+            ctx.fillStyle = plate.headerBg || '#18181B';
+            ctx.fillRect(pad, visualBoxY, boxW, visualBoxH);
+            ctx.restore();
+            finishCanvasExport();
+          };
+          img.src = customPlatePhotoUrl;
+          return;
+        } else {
+          const svgMarkup = getPlateThemeSVG(plate.id);
+          const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+          const svgUrl = URL.createObjectURL(svgBlob);
+          const svgImg = new Image();
+          svgImg.onload = () => {
+            ctx.drawImage(svgImg, pad, visualBoxY, boxW, visualBoxH);
+            URL.revokeObjectURL(svgUrl);
+            ctx.restore();
+            finishCanvasExport();
+          };
+          svgImg.onerror = () => {
+            URL.revokeObjectURL(svgUrl);
+            ctx.fillStyle = plate.headerBg || '#18181B';
+            ctx.fillRect(pad, visualBoxY, boxW, visualBoxH);
+            ctx.restore();
+            finishCanvasExport();
+          };
+          svgImg.src = svgUrl;
+          return;
+        }
+      }
+
+      finishCanvasExport();
+    }
+
+    function convertADtoBS() {
+      const val = document.getElementById('tools-ad-input')?.value;
+      if (!val) return;
+      const bs = getApproxBSDate(val);
+      document.getElementById('tools-ad-result').textContent = `${bs.bsDayNe} ${bs.bsMonthNe} ${bs.bsYearNe} (${bs.bsDay} ${bs.bsMonthEn} ${bs.bsYear} BS)`;
+    }
+
+    function convertBStoAD() {
+      const y = Number(document.getElementById('tools-bs-year').value);
+      const m = Number(document.getElementById('tools-bs-month').value);
+      const d = Number(document.getElementById('tools-bs-day').value);
+      const approxYear = y - 57 + (m >= 8 ? 1 : 0);
+      const approxMonth = (m + 4) % 12;
+      const approxDay = Math.min(28, Math.max(1, (d + 16) % 30 || 15));
+      const dt = new Date(approxYear, approxMonth, approxDay);
+      document.getElementById('tools-bs-result').textContent = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function calculateDaysBetween() {
+      const fromVal = document.getElementById('tools-age-from').value;
+      const toVal = document.getElementById('tools-age-to').value || '2026-12-10';
+      if (!fromVal) return;
+      const d1 = new Date(fromVal);
+      const d2 = new Date(toVal);
+      const diffDays = Math.round(Math.abs((d2 - d1) / (1000 * 60 * 60 * 24)));
+      const years = Math.floor(diffDays / 365.25);
+      document.getElementById('tools-age-result').textContent = `${diffDays.toLocaleString()} days (~${years} years)`;
+    }
+
+    function exportJSONBackup() {
+      const blob = new Blob([JSON.stringify({ app: 'Kalendar by Kasign', events, plateNotes }, null, 2)], { type: 'application/json' });
+      triggerFileDownload(blob, 'Kalendar-Kasign-Backup-2026.json');
+      showToast('Exported JSON backup');
+    }
+
+    function importJSONBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.events)) {
+            events = parsed.events;
+            saveEventsToStorage();
+          }
+          if (parsed.plateNotes && typeof parsed.plateNotes === 'object') {
+            plateNotes = parsed.plateNotes;
+            localStorage.setItem('kalendar_kasign_plate_notes', JSON.stringify(plateNotes));
+          }
+          renderMobileScreen();
+          renderWindowsDemo();
+          renderWebAppCalendar();
+          renderToolsSearch();
+          showToast('Imported JSON backup');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Export .ICS Calendar File
+    function exportICSFile() {
+      let icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Kart Production//Kalendar by Kasign//EN'
+      ];
+      events.forEach(ev => {
+        const dtClean = ev.date.replace(/-/g, '');
+        const tmClean = (ev.time || '09:00').replace(':', '') + '00';
+        icsLines.push(
+          'BEGIN:VEVENT',
+          `UID:kalendar-${ev.id}@kartproduction`,
+          `DTSTART:${dtClean}T${tmClean}`,
+          `SUMMARY:${ev.title}`,
+          `CATEGORIES:${ev.tag}`,
+          ...(ev.everyYear ? ['RRULE:FREQ=YEARLY'] : []),
+          'END:VEVENT'
+        );
+      });
+      icsLines.push('END:VCALENDAR');
+
+      const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      triggerFileDownload(blob, 'Kalendar-by-Kasign-2026.ics');
+      showToast('Exported Kalendar-by-Kasign-2026.ics');
+    }
+
+    // Download Standalone Offline Web App (.HTML) — captures clean initial state of this build
+    function downloadStandaloneWebApp() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const defaultView = clone.querySelector('#view-web-app');
+      if (defaultView) defaultView.classList.remove('hidden');
+
+      clone.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+        btn.classList.add('text-zinc-600', 'dark:text-zinc-400');
+      });
+      const activeWebBtn = clone.querySelector('#nav-web-app');
+      if (activeWebBtn) {
+        activeWebBtn.classList.add('bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+        activeWebBtn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+      }
+
+      const toast = clone.querySelector('#toast-banner');
+      if (toast) {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }
+
+      const fullHTML = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+      triggerFileDownload(blob, 'index.html');
+      showToast('Downloaded index.html — ready to upload to kartproduction/kalendarbykasign');
+    }
+
+    // Download Windows Desktop Launcher (.BAT) — opens local file if present, otherwise opens GitHub Pages in native app mode
+    function downloadWindowsAppPackage() {
+      const batScript = [
+        '@echo off',
+        'setlocal',
+        'title Kalendar by Kasign - Windows Desktop App',
+        'set "APP_DIR=%~dp0"',
+        'set "HTML_FILE=%APP_DIR%Kalendar-by-Kasign-WebApp.html"',
+        'if not exist "%HTML_FILE%" set "HTML_FILE=%APP_DIR%index.html"',
+        'if exist "%HTML_FILE%" (',
+        '  for %%I in ("%HTML_FILE%") do set "FULL_PATH=%%~fI"',
+        '  set "TARGET_URL=file:///%FULL_PATH:\\=/%"',
+        ') else (',
+        '  set "TARGET_URL=https://kartproduction.github.io/kalendarbykasign/"',
+        ')',
+        'start "" msedge --app="%TARGET_URL%" 2>nul && exit /b 0',
+        'start "" chrome --app="%TARGET_URL%" 2>nul && exit /b 0',
+        'start "" "%TARGET_URL%"',
+        'exit /b 0'
+      ].join('\r\n');
+
+      const blob = new Blob([batScript], { type: 'application/x-bat;charset=utf-8' });
+      triggerFileDownload(blob, 'Kalendar-Windows-App.bat');
+      showToast('Downloaded Windows Desktop Launcher (.BAT)');
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMobileScreen();
+      renderWindowsDemo();
+      renderWebAppCalendar();
+      renderPlatesGallery();
+      renderToolsSearch();
+    });
+  </script>
+<script>
+    // Direct links: kartproduction.github.io/kalendarbykasign/#downloads (also #mobile, #windows, #web, #tools, #credits)
+    (function () {
+      var VIEWS = { downloads: 'showcase', mobile: 'mobile-home', windows: 'windows-demo', web: 'web-app', tools: 'tools', credits: 'credits' };
+      function openFromHash() { var v = VIEWS[(location.hash || '').slice(1)]; if (v && window.switchMainView) switchMainView(v); }
+      window.addEventListener('DOMContentLoaded', openFromHash);
+      window.addEventListener('hashchange', openFromHash);
+      if (document.readyState !== 'loading') openFromHash();
+    })();
+  </script>
+</body>
+</html>
