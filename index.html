@@ -3,24 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    // Inside the Android app, the Windows app or an installed web app: show only the calendar.
-    // On the website: show everything (demos and downloads).
-    window.kalendarInApp = function () {
-      var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-      var desktopApp = /Electron/i.test(navigator.userAgent);
-      var launcher = /[?&]app=1(&|$)/.test(location.search);
-      return !!(native || standalone || desktopApp || launcher);
-    };
-    if (window.kalendarInApp()) document.documentElement.classList.add('in-app');
-  </script>
   <title>Kalendar by Kasign — Minimalist Calendar & Download Hub</title>
   <meta name="description" content="Minimalist offline-first calendar with dual Gregorian (AD) and Nepali Bikram Sambat (BS) dates, 10 Kasign visual plates, whole-month print/PNG export, and desktop/mobile support." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -39,12 +27,6 @@
     :root {
       --font-editorial: 'Fraunces';
     }
-    /* website-only parts are hidden inside the apps; app-only parts show only there */
-    .in-app .web-only { display: none !important; }
-    .app-only { display: none !important; }
-    .in-app .app-only { display: inline !important; }
-    .in-app .app-only-block { display: block !important; }
-    .app-only-block { display: none; }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -128,38 +110,6 @@
         display: none !important;
       }
     }
-
-    /* ===== Plate theming for the main calendar (Kasign plates 01-10) ===== */
-    #webapp-calendar-card{background:var(--kp-bg,#fff);border-color:var(--kp-line,#e4e4e7);color:var(--kp-ink,#18181b);transition:background .3s,color .3s}
-    #webapp-calendar-card #webapp-weekday-row{color:var(--kp-head,var(--kp-muted,#a1a1aa));border-color:var(--kp-line,#e4e4e7)}
-    #webapp-calendar-card #webapp-calendar-grid > div{background:color-mix(in srgb,var(--kp-ink,#18181b) 4%,transparent)}
-    #webapp-calendar-card #webapp-calendar-grid > button{background:var(--kp-cell,transparent);border-color:var(--kp-line,#e4e4e7);color:var(--kp-ink,#18181b)}
-    #webapp-calendar-card #webapp-calendar-grid > button:hover{border-color:var(--kp-accent,#52525b)}
-    #webapp-calendar-card #webapp-calendar-grid > button[class*="ring-1"]{background:color-mix(in srgb,var(--kp-accent,#18181b) 16%,var(--kp-cell,transparent));border-color:var(--kp-accent,#18181b);--tw-ring-color:var(--kp-accent,#18181b)}
-    #webapp-calendar-card #webapp-calendar-grid > button span.font-bold{color:var(--kp-ink,#18181b)}
-    #webapp-calendar-card #webapp-calendar-grid > button span.font-nepali{color:var(--kp-muted,#a1a1aa)}
-    #webapp-calendar-card #webapp-calendar-grid > button .rounded-md{background:var(--kp-accent,#18181b);color:var(--kp-on-accent,#fff)}
-    #webapp-calendar-card #webapp-observances-footer{color:var(--kp-muted,#71717a);border-color:var(--kp-line,#e4e4e7)}
-    #webapp-calendar-card #webapp-observances-footer strong{color:var(--kp-ink,#18181b)}
-    #webapp-month-title{color:var(--kp-head,inherit)}
-    /* ===== end plate theming ===== */
-    /* ===== Plate theming for toolbar, Windows demo and Mobile demo ===== */
-    :root{--kp-bg:#ffffff;--kp-ink:#18181b;--kp-head:#18181b;--kp-accent:#18181b;--kp-on-accent:#ffffff;--kp-muted:#71717a;--kp-line:#e4e4e7;--kp-cell:transparent;--kp-panel:#fafafa;--kp-card:#ffffff}
-    :root.dark{--kp-bg:#18181b;--kp-ink:#f4f4f5;--kp-head:#f4f4f5;--kp-accent:#f4f4f5;--kp-on-accent:#18181b;--kp-muted:#a1a1aa;--kp-line:#3f3f46;--kp-panel:#1f1f23;--kp-card:#27272a}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen){background:var(--kp-bg);color:var(--kp-ink);transition:background .3s,color .3s}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) :is([class~="border-zinc-100"],[class~="border-zinc-200"],[class~="border-zinc-300"],[class~="border-zinc-200/80"],[class~="border-zinc-200/70"],[class~="border-zinc-200/60"]){border-color:var(--kp-line)}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) :is([class~="text-zinc-400"],[class~="text-zinc-500"],[class~="text-zinc-600"]){color:var(--kp-muted)}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) :is([class~="text-zinc-700"],[class~="text-zinc-900"]){color:var(--kp-ink)}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) :is([class~="bg-zinc-50"],[class~="bg-zinc-50/60"],[class~="bg-zinc-50/50"],[class~="bg-zinc-50/40"],[class~="bg-zinc-100"]){background:var(--kp-panel)}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) [class~="bg-white"]{background:var(--kp-card)}
-    :is(#webapp-toolbar,#windows-demo-frame,#mobile-phone-screen) [class~="bg-zinc-900"]{background:var(--kp-accent);color:var(--kp-on-accent);border-color:var(--kp-accent)}
-    #mobile-phone-screen .w-20.h-4{background:#18181b}
-    #webapp-toolbar #webapp-month-title{color:var(--kp-head)}
-    #webapp-toolbar #webapp-bs-month-title{color:var(--kp-muted)}
-    /* ===== end ===== */
-    /* Nepali mode: use a Devanagari-capable UI font */
-    html[lang="ne"] :is(body,.font-sans,.font-display,button,input,select,textarea){font-family:'Noto Sans Devanagari','Tiro Devanagari Hindi',system-ui,sans-serif}
-    html[lang="ne"] .italic{font-style:normal}
   </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased transition-colors duration-300 selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-zinc-900">
@@ -181,12 +131,12 @@
       </button>
 
       <!-- Horizontal Top Navigation Pills -->
-      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1 bg-zinc-200/60 dark:bg-zinc-900/90 rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
-        <button onclick="switchMainView('mobile-home')" id="nav-mobile-home" class="web-only nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs">
+      <nav aria-label="Primary Navigation" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1 bg-zinc-200/60 dark:bg-zinc-900/90 rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
+        <button onclick="switchMainView('mobile-home')" id="nav-mobile-home" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           <span>Mobile Demo</span>
         </button>
-        <button onclick="switchMainView('windows-demo')" id="nav-windows-demo" class="web-only nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+        <button onclick="switchMainView('windows-demo')" id="nav-windows-demo" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
           <span>Windows Demo</span>
         </button>
@@ -200,7 +150,7 @@
         </button>
         <button onclick="switchMainView('showcase')" id="nav-showcase" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="web-only">Downloads & Plates</span><span class="app-only">Designs</span>
+          <span>Downloads & Plates</span>
         </button>
         <button onclick="switchMainView('credits')" id="nav-credits" class="nav-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -224,46 +174,12 @@
         </button>
       </div>
     </div>
-
-    <!-- Mobile menu: one big button with a drop-down list (phones only) -->
-    <div id="mobile-menu-wrap" class="md:hidden relative max-w-7xl mx-auto px-4 pb-3">
-      <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-menu" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-base font-semibold shadow-xs">
-        <span id="mobile-menu-label">Mobile Demo</span>
-        <span id="mobile-menu-arrow" class="transition-transform duration-200"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </button>
-      <div id="mobile-menu" class="hidden absolute left-4 right-4 top-full -mt-1 z-50 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden">
-        <button type="button" onclick="switchMainView('mobile-home')" data-menu-view="mobile-home" class="mobile-menu-item web-only w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span>Mobile Demo</span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <button type="button" onclick="switchMainView('windows-demo')" data-menu-view="windows-demo" class="mobile-menu-item web-only w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span>Windows Demo</span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <button type="button" onclick="switchMainView('web-app')" data-menu-view="web-app" class="mobile-menu-item  w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span>Calendar</span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <button type="button" onclick="switchMainView('tools')" data-menu-view="tools" class="mobile-menu-item  w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span>Tools & Studio</span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <button type="button" onclick="switchMainView('showcase')" data-menu-view="showcase" class="mobile-menu-item  w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span><span class="web-only">Downloads & Plates</span><span class="app-only">Designs</span></span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <button type="button" onclick="switchMainView('credits')" data-menu-view="credits" class="mobile-menu-item  w-full flex items-center justify-between gap-3 px-4 py-3.5 text-base font-medium text-left text-zinc-700 dark:text-zinc-300 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0 active:bg-zinc-100 dark:active:bg-zinc-800">
-          <span>Credits & Data</span>
-          <svg class="menu-check w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-    </div>
   </header>
 
   <!-- ===================================================================== -->
   <!-- VIEW 1: MINIMALIST MOBILE APP HOMEPAGE DESIGN                         -->
   <!-- ===================================================================== -->
-  <section id="view-mobile-home" class="view-section web-only max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+  <section id="view-mobile-home" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
       <!-- Left Architectural & Design Context -->
@@ -311,7 +227,7 @@
 
       <!-- Right Interactive Minimalist Mobile App Screen -->
       <div class="lg:col-span-6 flex justify-center">
-        <div id="mobile-phone-screen" class="w-full max-w-[390px] rounded-[2.75rem] bg-white dark:bg-zinc-900 border-[8px] border-zinc-900 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
+        <div class="w-full max-w-[390px] rounded-[2.75rem] bg-white dark:bg-zinc-900 border-[8px] border-zinc-900 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
 
           <!-- Mobile Status Bar -->
           <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
@@ -377,7 +293,7 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1B: WINDOWS DESKTOP APP INTERACTIVE DEMO                         -->
   <!-- ===================================================================== -->
-  <section id="view-windows-demo" class="view-section web-only hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+  <section id="view-windows-demo" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
     <div class="space-y-6">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -402,7 +318,7 @@
       </div>
 
       <!-- Simulated Windows 11 Desktop Window Frame -->
-      <div id="windows-demo-frame" class="rounded-3xl border-2 border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden">
+      <div class="rounded-3xl border-2 border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden">
         <!-- Windows 11 Title Bar -->
         <div class="h-10 px-4 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between select-none">
           <div class="flex items-center gap-2.5">
@@ -462,7 +378,7 @@
     </div>
 
     <!-- Web App Toolbar -->
-    <div id="webapp-toolbar" class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs no-print">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs no-print">
       <div class="flex flex-wrap items-center gap-3">
         <button onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
@@ -759,7 +675,6 @@
   <!-- VIEW 4: SHOWCASE & DOWNLOAD HUB (Web, Windows & 10 Kasign Plates)     -->
   <!-- ===================================================================== -->
   <section id="view-showcase" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-    <div class="web-only space-y-12">
     <!-- Hero Banner -->
     <div class="text-center max-w-3xl mx-auto space-y-4">
       <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-zinc-200/70 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-300/60 dark:border-zinc-800">
@@ -774,7 +689,7 @@
     </div>
 
     <!-- Download Cards Grid: Web App, Windows App, Mobile / Android -->
-    <div id="get-app" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- Card 1: Standalone Web App -->
       <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
         <div class="space-y-4">
@@ -826,6 +741,7 @@
             </p>
           </div>
           <ul class="text-xs text-zinc-300 space-y-1.5 pt-2 border-t border-white/10">
+            <li>• Zero external runtime dependencies</li>
             <li>• Opens local file or GitHub Pages automatically</li>
             <li>• Pin directly to Windows Taskbar & Start</li>
           </ul>
@@ -866,16 +782,11 @@
           <button onclick="switchMainView('mobile-home')" class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white transition-colors">
             Preview Mobile & 4×2 Widget
           </button>
-          <a href="https://github.com/kartproduction/kalendar/releases/latest" id="apk-download-link" onclick="return downloadLatestApk(event)" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 px-4 rounded-xl text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
-            Download Android APK
-          </a>
-          <a href="https://github.com/kartproduction/kalendar" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
+          <a href="https://github.com/kartproduction/kalendarbykasign" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
             GitHub Repository ↗
           </a>
         </div>
       </div>
-    </div>
-
     </div>
 
     <!-- 10 Visual Plates Showcase -->
@@ -917,12 +828,6 @@
           </ul>
         </div>
 
-        <div class="app-only-block p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 space-y-2 md:col-span-2">
-          <h3 class="font-display font-bold text-base">Updates</h3>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">Opens the Kalendar website. If a new version is out, download it from the Android card on the Downloads page.</p>
-          <a href="https://kartproduction.github.io/kalendarbykasign/#get-app" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">Check for updates ↗</a>
-        </div>
-
         <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 space-y-2">
           <h3 class="font-display font-bold text-base">Calendar Data & Corrections (<code class="text-xs">calendar-data.json</code>)</h3>
           <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -930,7 +835,7 @@
           </p>
           <div class="pt-2 flex flex-wrap gap-2">
             <a href="https://github.com/kartproduction" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">Kart Production on GitHub ↗</a>
-            <a href="https://github.com/kartproduction/kalendar/issues/new?title=Wrong+date+or+festival+report" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700">Report a wrong date ↗</a>
+            <a href="https://github.com/kartproduction/kalendarbykasign/issues/new?title=Wrong+date+or+festival+report" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700">Report a wrong date ↗</a>
           </div>
         </div>
       </div>
@@ -946,7 +851,7 @@
         Calendar data (Nepali BS months and festivals) is built in and updates online when you are connected. Nepali BS dates are built in for 2082–2088 BS. 2083 matches published calendars; later years come from public converter tables and are not independently checked. Festival dates for 2083 BS (April 2026 – April 2027) come from the Government of Nepal holiday notice as reproduced by public sources, plus nepcalendar.com for Tihar; they can be edited in the FEST list. Tithi, Purnima and Aunsi are calculated and approximate. Sample quotes are original placeholders; edit them in the DESIGNS list. Photos you add stay on your device and are used only for the current session.
       </p>
       <p>
-        <a href="https://github.com/kartproduction/kalendar/issues/new?title=Wrong+date+report" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Report a wrong date</a>
+        <a href="https://github.com/kartproduction/kalendarbykasign/issues/new?title=Wrong+date+report" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Report a wrong date</a>
         · 2083 BS matches published calendars. 1978–2082 BS come from public converter tables, checked for consistency (every Nepali New Year falls on 13, 14 or 15 April). 2084 BS onward is projected until the official calendar is published.
       </p>
       <p class="font-semibold text-zinc-700 dark:text-zinc-300">
@@ -1232,119 +1137,50 @@
       return String(num).split('').map(c => (c >= '0' && c <= '9') ? NEPALI_DIGITS[Number(c)] : c).join('');
     }
 
-    // ---- Nepali date tables and festivals (from the Kalendar app) ----
-const BSD={1978:[31,31,32,31,31,31,30,29,30,29,30,30],1979:[31,31,32,32,31,30,30,29,30,29,30,30],1980:[31,32,31,32,31,30,30,30,29,29,30,31],1981:[31,31,31,32,31,31,29,30,30,29,30,30],1982:[31,31,32,31,31,31,30,29,30,29,30,30],1983:[31,31,32,32,31,30,30,29,30,29,30,30],1984:[31,32,31,32,31,30,30,30,29,29,30,31],1985:[31,31,31,32,31,31,29,30,30,29,30,30],1986:[31,31,32,31,31,31,30,29,30,29,30,30],1987:[31,32,31,32,31,30,30,29,30,29,30,30],1988:[31,32,31,32,31,30,30,30,29,29,30,31],1989:[31,31,31,32,31,31,30,29,30,29,30,30],1990:[31,31,32,31,31,31,30,29,30,29,30,30],1991:[31,32,31,32,31,30,30,29,30,29,30,30],1992:[31,32,31,32,31,30,30,30,29,30,29,31],1993:[31,31,31,32,31,31,30,29,30,29,30,30],1994:[31,31,32,31,31,31,30,29,30,29,30,30],1995:[31,32,31,32,31,30,30,30,29,29,30,30],1996:[31,32,31,32,31,30,30,30,29,30,29,31],1997:[31,31,32,31,31,31,30,29,30,29,30,30],1998:[31,31,32,31,31,31,30,29,30,29,30,30],1999:[31,32,31,32,31,30,30,30,29,29,30,31],2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[30,32,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,30,30],2082:[30,32,31,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,31,30,29,30,29,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30]};
-const yl=y=>BSD[y].reduce((a,b)=>a+b,0);
-function ad2bs(y,m,d){
-  let n=Math.round((Date.UTC(y,m,d)-Date.UTC(2026,3,14))/864e5),by=2083;
-  while(n<0){by--;if(!BSD[by])return null;n+=yl(by)}
-  while(BSD[by]&&n>=yl(by)){n-=yl(by);by++}
-  if(!BSD[by])return null;
-  let bm=0;while(n>=BSD[by][bm]){n-=BSD[by][bm];bm++}
-  return{y:by,m:bm,d:n+1};
-}
-function bs2ad(by,bm,bd){
-  if(!BSD[by]||!(bd>=1)||bd>BSD[by][bm])return null;
-  let n=0;if(by>=2083){for(let y=2083;y<by;y++)n+=yl(y)}else{for(let y=2082;y>=by;y--)n-=yl(y)}
-  for(let i=0;i<bm;i++)n+=BSD[by][i];
-  return new Date(Date.UTC(2026,3,14+n+bd-1));
-}
-const FN={"Nepali New Year 2083":"नयाँ वर्ष २०८३","Buddha Jayanti · Labour Day":"बुद्ध जयन्ती · श्रमिक दिवस","Republic Day":"गणतन्त्र दिवस","Janai Purnima":"जनै पूर्णिमा","Gai Jatra":"गाईजात्रा","Krishna Janmashtami":"कृष्ण जन्माष्टमी","Haritalika Teej":"हरितालिका तीज","Constitution Day":"संविधान दिवस","Indra Jatra":"इन्द्रजात्रा","Jitiya":"जितिया","Ghatasthapana":"घटस्थापना","Dashain holidays":"दशैं बिदा","Vijaya Dashami":"विजया दशमी","Kaag Tihar":"काग तिहार","Laxmi Puja · Kukur Tihar":"लक्ष्मी पूजा · कुकुर तिहार","Gai Tihar":"गाई तिहार","Mha Puja":"म्ह पूजा","Bhai Tika":"भाइटीका","Falgunanda Jayanti (Kirat)":"फाल्गुनन्द जयन्ती (किरात)","Chhath Parwa":"छठ पर्व","Day of Persons with Disabilities":"अपाङ्गता भएका व्यक्तिको दिवस","Yomari Punhi":"योमरी पुन्ही","Christmas":"क्रिसमस","Tamu Lhosar":"तमु ल्होसार","Prithvi Jayanti":"पृथ्वी जयन्ती","Maghe Sankranti":"माघे सङ्क्रान्ति","Martyrs' Day":"शहीद दिवस","Sonam Lhosar":"सोनाम ल्होसार","Basanta Panchami":"बसन्त पञ्चमी","Democracy Day":"प्रजातन्त्र दिवस","Maha Shivaratri":"महाशिवरात्रि","Women's Day":"महिला दिवस","Gyalpo Lhosar":"ग्याल्पो ल्होसार","Fagu Purnima (Holi, hills)":"फागु पूर्णिमा (होली, पहाड)","Holi (Terai)":"होली (तराई)","Ghode Jatra":"घोडेजात्रा","Nepali New Year 2084":"नयाँ वर्ष २०८४"};
-const FEST=[["2026-04-14","2026-04-14","Nepali New Year 2083"],["2026-05-01","2026-05-01","Buddha Jayanti · Labour Day"],["2026-05-29","2026-05-29","Republic Day"],["2026-08-28","2026-08-28","Janai Purnima"],["2026-08-29","2026-08-29","Gai Jatra"],["2026-09-04","2026-09-04","Krishna Janmashtami"],["2026-09-14","2026-09-14","Haritalika Teej"],["2026-09-19","2026-09-19","Constitution Day"],["2026-09-25","2026-09-25","Indra Jatra"],["2026-10-04","2026-10-04","Jitiya"],["2026-10-11","2026-10-11","Ghatasthapana"],["2026-10-17","2026-10-23","Dashain holidays"],["2026-10-21","2026-10-21","Vijaya Dashami"],["2026-11-07","2026-11-07","Kaag Tihar"],["2026-11-08","2026-11-08","Laxmi Puja · Kukur Tihar"],["2026-11-09","2026-11-09","Gai Tihar"],["2026-11-10","2026-11-10","Mha Puja"],["2026-11-11","2026-11-11","Bhai Tika"],["2026-11-11","2026-11-11","Falgunanda Jayanti (Kirat)"],["2026-11-15","2026-11-15","Chhath Parwa"],["2026-12-03","2026-12-03","Day of Persons with Disabilities"],["2026-12-24","2026-12-24","Yomari Punhi"],["2026-12-25","2026-12-25","Christmas"],["2026-12-30","2026-12-30","Tamu Lhosar"],["2027-01-11","2027-01-11","Prithvi Jayanti"],["2027-01-15","2027-01-15","Maghe Sankranti"],["2027-01-30","2027-01-30","Martyrs' Day"],["2027-02-07","2027-02-07","Sonam Lhosar"],["2027-02-11","2027-02-11","Basanta Panchami"],["2027-02-19","2027-02-19","Democracy Day"],["2027-03-06","2027-03-06","Maha Shivaratri"],["2027-03-08","2027-03-08","Women's Day"],["2027-03-09","2027-03-09","Gyalpo Lhosar"],["2027-03-21","2027-03-21","Fagu Purnima (Holi, hills)"],["2027-03-22","2027-03-22","Holi (Terai)"],["2027-04-06","2027-04-06","Ghode Jatra"],["2027-04-14","2027-04-14","Nepali New Year 2084"]];
-const DATA_URL="https://kartproduction.github.io/kalendarbykasign/data/calendar-data.json";
-const BUILTIN_VER="2026-12-02";
-function validData(d){
-  try{
-    if(!d||typeof d!="object"||!d.bsd||typeof d.bsd!="object"||!Array.isArray(d.fest))return null;
-    const add={},ys=[];
-    for(const k of Object.keys(d.bsd)){
-      const y=+k,a=d.bsd[k];
-      if(!(y>=1970&&y<=2200)||!Array.isArray(a)||a.length!=12||a.some(n=>!(n>=29&&n<=32)))return null;
-      const t=a.reduce((p,q)=>p+q,0);if(t<353||t>367)return null;
-      add[y]=a.slice();ys.push(y);
-    }
-    ys.sort((a,b)=>a-b);
-    if(ys.indexOf(2083)<0)return null;
-    for(let i=1;i<ys.length;i++)if(ys[i]!=ys[i-1]+1)return null;
-    const re=/^\d{4}-\d{2}-\d{2}$/,f2=[];
-    for(const f of d.fest){if(!Array.isArray(f)||f.length<3||!re.test(f[0])||!re.test(f[1])||f[0]>f[1]||typeof f[2]!="string"||!f[2]||f[2].length>80)return null;f2.push([f[0],f[1],f[2]])}
-    const fn={};if(d.fn&&typeof d.fn=="object")Object.keys(d.fn).forEach(k=>{if(typeof d.fn[k]=="string"&&d.fn[k].length<200)fn[k]=d.fn[k]});
-    return{add:add,f2:f2,fn:fn};
-  }catch(e){return null}
-}
-function applyData(d){
-  const v=validData(d);if(!v)return false;
-  Object.keys(v.add).forEach(y=>{BSD[y]=v.add[y]});
-  FEST.length=0;v.f2.forEach(f=>FEST.push(f));
-  Object.keys(v.fn).forEach(k=>{FN[k]=v.fn[k]});
-  return true;
-}
-
-    const isoOf = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    const TODAY = isoOf(new Date());
-
-    function getBSDate(isoDateStr) {
+    function getApproxBSDate(isoDateStr) {
       const [y, m, d] = isoDateStr.split('-').map(Number);
-      const b = ad2bs(y, m - 1, d);
-      if (!b) return { bsYear: '—', bsYearNe: '—', bsMonthNe: '', bsMonthEn: '', bsDay: '—', bsDayNe: '—' };
-      return { bsYear: b.y, bsYearNe: toNepaliDigits(b.y), bsMonthNe: BS_MONTHS_NE[b.m], bsMonthEn: BS_MONTHS_EN[b.m], bsDay: b.d, bsDayNe: toNepaliDigits(b.d) };
+      const bsYear = (m > 4 || (m === 4 && d >= 14)) ? y + 57 : y + 56;
+      const bsMonthIdx = (m + 7) % 12;
+      const bsDay = ((d + 15) % 30) + 1;
+      return {
+        bsYear,
+        bsYearNe: toNepaliDigits(bsYear),
+        bsMonthNe: BS_MONTHS_NE[bsMonthIdx],
+        bsMonthEn: BS_MONTHS_EN[bsMonthIdx],
+        bsDay,
+        bsDayNe: toNepaliDigits(bsDay)
+      };
     }
 
-    // "मंसिर / पुष २०८३" for the Nepali months that fall inside an English month
-    function bsMonthSpan(y, m) {
-      const a = getBSDate(isoOf(new Date(y, m, 1))), b = getBSDate(isoOf(new Date(y, m + 1, 0)));
-      return a.bsYear === b.bsYear ? `${a.bsMonthNe} / ${b.bsMonthNe} ${b.bsYearNe}` : `${a.bsMonthNe} ${a.bsYearNe} / ${b.bsMonthNe} ${b.bsYearNe}`;
-    }
+    const US_HOLIDAYS_2026 = [
+      { date: '2026-01-01', name: "New Year's Day", nameNe: "नयाँ वर्ष (अंग्रेजी)" },
+      { date: '2026-01-19', name: "Martin Luther King Jr. Day", nameNe: "मार्टिन लुथर किङ दिवस" },
+      { date: '2026-02-16', name: "Washington's Birthday", nameNe: "राष्ट्रपति दिवस" },
+      { date: '2026-04-14', name: "Nepali New Year २०८३", nameNe: "नेपाली नयाँ वर्ष २०८३" },
+      { date: '2026-05-25', name: "Memorial Day", nameNe: "मेमोरियल डे" },
+      { date: '2026-06-19', name: "Juneteenth National Independence Day", nameNe: "जुनटिन्थ स्वतन्त्रता दिवस" },
+      { date: '2026-07-03', name: "Independence Day (Observed)", nameNe: "स्वतन्त्रता दिवस" },
+      { date: '2026-09-07', name: "Labor Day", nameNe: "श्रम दिवस" },
+      { date: '2026-10-12', name: "Columbus Day / Indigenous Peoples' Day", nameNe: "आदिवासी दिवस" },
+      { date: '2026-10-21', name: "Vijaya Dashami (Dashain)", nameNe: "विजया दशमी (बडादशैं)" },
+      { date: '2026-11-09', name: "Laxmi Puja (Tihar)", nameNe: "लक्ष्मी पूजा (तिहार)" },
+      { date: '2026-11-11', name: "Veterans Day", nameNe: "भेटेरान्स दिवस" },
+      { date: '2026-11-26', name: "Thanksgiving Day", nameNe: "धन्यवाद दिवस" },
+      { date: '2026-12-25', name: "Christmas Day", nameNe: "क्रिसमस डे" }
+    ];
 
-    function usHolidays(y) {
-      const nth = (m, wd, n) => new Date(y, m, 1 + ((wd - new Date(y, m, 1).getDay() + 7) % 7) + 7 * (n - 1));
-      const lastMon = new Date(y, 4, 31); lastMon.setDate(31 - ((lastMon.getDay() + 6) % 7));
-      return [
-        [new Date(y, 0, 1), "New Year's Day", 'नयाँ वर्ष (अंग्रेजी)'],
-        [nth(0, 1, 3), 'Martin Luther King Jr. Day', 'मार्टिन लुथर किङ दिवस'],
-        [nth(1, 1, 3), "Washington's Birthday", 'राष्ट्रपति दिवस'],
-        [lastMon, 'Memorial Day', 'मेमोरियल डे'],
-        [new Date(y, 5, 19), 'Juneteenth', 'जुनटिन्थ स्वतन्त्रता दिवस'],
-        [new Date(y, 6, 4), 'Independence Day', 'स्वतन्त्रता दिवस'],
-        [nth(8, 1, 1), 'Labor Day', 'श्रम दिवस'],
-        [nth(9, 1, 2), "Columbus Day / Indigenous Peoples' Day", 'आदिवासी दिवस'],
-        [new Date(y, 10, 11), 'Veterans Day', 'भेटेरान्स दिवस'],
-        [nth(10, 4, 4), 'Thanksgiving Day', 'धन्यवाद दिवस'],
-        [new Date(y, 11, 25), 'Christmas Day', 'क्रिसमस डे']
-      ].map(([dt, name, nameNe]) => ({ date: isoOf(dt), name, nameNe }));
-    }
+    const DEFAULT_EVENTS = [
+      { id: 1, date: '2026-12-10', time: '09:30', title: 'Kalendar UI Minimalist Audit', tag: '💼 Work', color: '#18181B', everyYear: false },
+      { id: 2, date: '2026-12-10', time: '14:00', title: 'Kasign Plate 10 Release Prep', tag: '• Note', color: '#2563EB', everyYear: false },
+      { id: 3, date: '2026-12-12', time: '11:00', title: 'Windows Desktop Build Check', tag: '💼 Work', color: '#16A34A', everyYear: false },
+      { id: 4, date: '2026-12-15', time: '16:30', title: 'Champlain Sunset Photo Walk', tag: '✈ Trip', color: '#D97706', everyYear: false },
+      { id: 5, date: '2026-12-25', time: '00:00', title: 'Christmas Day Holiday', tag: '🎉 Party', color: '#DC2626', everyYear: true }
+    ];
 
-    // U.S. holidays plus Nepali festivals (multi-day festivals appear on each day)
-    function holidaysOfYear(y) {
-      const list = usHolidays(y);
-      FEST.forEach(([from, to, name]) => {
-        for (let d = new Date(from + 'T12:00:00'); isoOf(d) <= to; d.setDate(d.getDate() + 1)) {
-          if (d.getFullYear() === y) list.push({ date: isoOf(d), name, nameNe: FN[name] || name });
-        }
-      });
-      return list.sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    function holidayOn(dateStr) {
-      const hits = holidaysOfYear(Number(dateStr.slice(0, 4))).filter(h => h.date === dateStr);
-      return hits.length ? { date: dateStr, name: hits.map(h => h.name).join(' · '), nameNe: hits.map(h => h.nameNe).join(' · ') } : undefined;
-    }
-
-    // events saved by the earlier Kalendar web app on this site
-    function oldAppEvents() {
-      const out = [];
-      const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
-      let id = 1;
-      const add = (date, title, everyYear) => out.push({ id: id++, date, time: '09:00', title: String(title).replace(/[<>]/g, ''), tag: '• Note', color: '#2563EB', everyYear });
-      Object.entries(read('kk-ev')).forEach(([k, list]) => list.forEach(t => add(k, t, false)));
-      Object.entries(read('kk-evr')).forEach(([k, list]) => list.forEach(t => add(`${TODAY.slice(0, 4)}-${k}`, t, true)));
-      return out;
-    }
-
-    let events = JSON.parse(localStorage.getItem('kalendar_kasign_events')) || oldAppEvents();
-    let currentYear = Number(TODAY.slice(0, 4));
-    let currentMonth = Number(TODAY.slice(5, 7)) - 1; // 0-indexed
-    let selectedDateStr = TODAY;
+    let events = JSON.parse(localStorage.getItem('kalendar_kasign_events')) || DEFAULT_EVENTS;
+    let currentYear = 2026;
+    let currentMonth = 11; // 0-indexed: 11 = December
+    let selectedDateStr = '2026-12-10';
     let activeMobileTab = 'today';
     let currentLang = 'en'; // 'en' or 'ne'
     let activePlateIndex = 9; // Default to Plate 10
@@ -1399,7 +1235,7 @@ function applyData(d){
           if (taNext) taNext.value = plateNotes['10_next'] || '';
           if (evList) {
             const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const monthHolidays = holidaysOfYear(currentYear).filter(h => h.date.startsWith(monthPrefix)).map(h => `${h.date.slice(8)} ${currentLang === 'ne' ? h.nameNe : h.name}`);
+            const monthHolidays = US_HOLIDAYS_2026.filter(h => h.date.startsWith(monthPrefix)).map(h => `${h.date.slice(8)} ${currentLang === 'ne' ? h.nameNe : h.name}`);
             const monthEvents = events.filter(e => e.date.startsWith(monthPrefix)).map(e => `${e.date.slice(8)} ${e.title}`);
             const items = [...monthHolidays, ...monthEvents];
             evList.innerHTML = items.length ? items.map(line => `<div class="truncate">${line}</div>`).join('') : '<div class="text-zinc-400">No events this month</div>';
@@ -1463,358 +1299,8 @@ function applyData(d){
       localStorage.setItem('kalendar_kasign_events', JSON.stringify(events));
     }
 
-    // ===== Whole-page language (EN <-> नेपाली) =====
-    const I18N_NE = {
- "Kalendar by Kasign": "क्यालेन्डर बाई कासाइन",
- "by Kasign • Kart Production": "कासाइनद्वारा • कार्ट प्रोडक्सन",
- "Kalendar": "क्यालेन्डर",
- "Mobile Demo": "मोबाइल डेमो",
- "Windows Demo": "विन्डोज डेमो",
- "Full Web App": "पूर्ण वेब एप",
- "Tools & Studio": "उपकरण र स्टुडियो",
- "Downloads & Plates": "डाउनलोड र प्लेट",
- "Designs": "डिजाइन",
- "Credits & Data": "श्रेय र तथ्याङ्क",
- "Calendar": "पात्रो",
- "Offline-First • Zero Clutter • Kalendar v2.4": "अफलाइन-प्रथम • शून्य झञ्झट • क्यालेन्डर v2.4",
- "Time, stripped back to": "समयलाई सरल बनाइयो,",
- "clarity and calm.": "स्पष्टता र शान्तिका लागि।",
- "Designed around a thumb-friendly horizontal top navigation bar, dual Gregorian (AD) + Bikram Sambat (BS) dates, and 10 original visual photography & quote plates.": "औंलामैत्री माथिको नेभिगेसन पट्टी, ग्रेगोरियन (AD) र विक्रम सम्वत् (BS) दोहोरो मिति, र १० वटा मौलिक फोटो तथा उद्धरण प्लेटमा आधारित डिजाइन।",
- "Launch Full Web App": "पूर्ण वेब एप खोल्नुहोस्",
- "Download Web & Windows": "वेब र विन्डोज डाउनलोड गर्नुहोस्",
- "10 Plates": "१० प्लेट",
- "Plain, scenic, Nepali & notes": "सादा, दृश्य, नेपाली र नोट",
- "English & नेपाली bilingual": "अंग्रेजी र नेपाली द्विभाषी",
- "Multi-OS": "बहु-प्लेटफर्म",
- "Web, Android & Windows": "वेब, एन्ड्रोइड र विन्डोज",
- "Today": "आज",
- "Month": "महिना",
- "Holidays": "बिदाहरू",
- "Widget": "विजेट",
- "Windows 10 / 11 Native App Window • Desktop & GitHub Pages Build": "विन्डोज १० / ११ नेटिभ एप विन्डो • डेस्कटप र GitHub Pages संस्करण",
- "Kalendar Desktop Experience": "क्यालेन्डर डेस्कटप अनुभव",
- "Runs in a dedicated borderless desktop app frame without browser tabs—complete with dual AD/BS dates, all 10 visual plates, quick search, and whole-month printing.": "ब्राउजर ट्याब बिना छुट्टै डेस्कटप एप फ्रेममा चल्छ—दोहोरो AD/BS मिति, सबै १० दृश्य प्लेट, छिटो खोजी र पूरा महिना प्रिन्टसहित।",
- "Download Windows Launcher (.BAT)": "विन्डोज लन्चर (.BAT) डाउनलोड",
- "Open Full-Screen Calendar →": "पूर्ण-स्क्रिन पात्रो खोल्नुहोस् →",
- "Kalendar by Kasign — Desktop": "क्यालेन्डर बाई कासाइन — डेस्कटप",
- "Offline Local Storage Active • 2082–2088 BS Engine Ready": "अफलाइन स्थानीय भण्डारण सक्रिय • २०८२–२०८८ BS इन्जिन तयार",
- "Switch Plate (01–10) ↻": "प्लेट बदल्नुहोस् (०१–१०) ↻",
- "Print Whole Month ↗": "पूरा महिना प्रिन्ट ↗",
- "Kalendar by Kasign • Kart Production": "क्यालेन्डर बाई कासाइन • कार्ट प्रोडक्सन",
- "Year View": "वर्ष दृश्य",
- "Switch Plate (": "प्लेट बदल्नुहोस् (",
- "Export Month PNG": "महिना PNG निर्यात",
- "Print Whole Month": "पूरा महिना प्रिन्ट",
- "Export .ICS": ".ICS निर्यात",
- "New Event": "नयाँ कार्यक्रम",
- "Sun": "आइत",
- "Mon": "सोम",
- "Tue": "मंगल",
- "Wed": "बुध",
- "Thu": "बिही",
- "Fri": "शुक्र",
- "Sat": "शनि",
- "NOTES": "नोट",
- "EVENTS": "कार्यक्रम",
- "FOR NEXT MONTH": "अर्को महिनाका लागि",
- "Observances:": "पर्वहरू:",
- "Yomari Punhi ·": "योमरी पुन्हि ·",
- "Christmas ·": "क्रिसमस ·",
- "Tamu Lhosar": "तमु ल्होसार",
- "Ekadashi:": "एकादशी:",
- "· 🌕 Purnima": "· 🌕 पूर्णिमा",
- "Selected Date": "चयन गरिएको मिति",
- "+ Add": "+ थप्नुहोस्",
- "Next Plate →": "अर्को प्लेट →",
- "Utilities & Studio Controls": "उपयोगिता र स्टुडियो नियन्त्रण",
- "Converters, Search & Plate Studio": "कन्भर्टर, खोजी र प्लेट स्टुडियो",
- "← Back to Full Calendar": "← पूर्ण पात्रोमा फर्कनुहोस्",
- "Events & Festivals Directory": "कार्यक्रम र चाडपर्व सूची",
- "+ Add Event": "+ कार्यक्रम थप्नुहोस्",
- "Export JSON Backup": "JSON ब्याकअप निर्यात",
- "Import JSON Backup": "JSON ब्याकअप आयात",
- "Plate Photo, Quote & Whole-Month Export Studio": "प्लेट फोटो, उद्धरण र पूरा महिना निर्यात स्टुडियो",
- "Personalize the active Kasign visual plate with your own photograph, custom quote, week start, and full-page monthly export format.": "आफ्नै फोटो, उद्धरण, हप्ताको सुरु दिन र पूरा पृष्ठ मासिक निर्यात ढाँचासहित सक्रिय कासाइन प्लेट आफ्नो अनुसार बनाउनुहोस्।",
- "Add Photo to Plate": "प्लेटमा फोटो थप्नुहोस्",
- "Clear Photo": "फोटो हटाउनुहोस्",
- "Week starts Sunday": "हप्ता आइतबारबाट सुरु",
- "Week starts Monday": "हप्ता सोमबारबाट सुरु",
- "Portrait 9:16": "पोर्ट्रेट ९:१६",
- "Landscape 16:9": "ल्यान्डस्केप १६:९",
- "Export Whole Month PNG": "पूरा महिना PNG निर्यात",
- "Print / Save Month PDF": "महिना प्रिन्ट / PDF सेभ",
- "Date Converter (AD ↔ BS)": "मिति कन्भर्टर (AD ↔ BS)",
- "Baisakh": "बैशाख",
- "Jestha": "जेठ",
- "Ashadh": "असार",
- "Shrawan": "साउन",
- "Bhadra": "भदौ",
- "Ashwin": "असोज",
- "Kartik": "कात्तिक",
- "Mangsir": "मंसिर",
- "Poush": "पुष",
- "Magh": "माघ",
- "Falgun": "फागुन",
- "Chaitra": "चैत",
- "Age & Days Between": "उमेर र बीचका दिन",
- "Choose a birth date or start date to calculate exact elapsed days and years.": "जन्म मिति वा सुरु मिति छानेर ठ्याक्कै बितेका दिन र वर्ष गणना गर्नुहोस्।",
- "From": "देखि",
- "To": "सम्म",
- "Local-First Privacy & Diagnostics": "स्थानीय-प्रथम गोपनीयता र निदान",
- "Your events, recurring birthdays, and plate preferences stay strictly on this device. Zero cloud uploads or external analytics.": "तपाईंका कार्यक्रम, दोहोरिने जन्मदिन र प्लेट रोजाइ यही उपकरणमा मात्र रहन्छन्। क्लाउड अपलोड वा बाह्य विश्लेषण छैन।",
- "Run Self-Check": "स्वयं-जाँच चलाउनुहोस्",
- "Test File Save": "फाइल सेभ परीक्षण",
- "Kalendar by Kasign • Multi-Platform Release": "क्यालेन्डर बाई कासाइन • बहु-प्लेटफर्म संस्करण",
- "One minimalist calendar across": "एउटै सरल पात्रो",
- "Web, Android & Windows.": "वेब, एन्ड्रोइड र विन्डोजमा।",
- "Explore what we have built at Kart Production & Kasign Studio—and download the standalone offline Web App or Windows Desktop Launcher directly to your machine.": "कार्ट प्रोडक्सन र कासाइन स्टुडियोले बनाएका कुरा हेर्नुहोस्—र अफलाइन वेब एप वा विन्डोज डेस्कटप लन्चर सिधै आफ्नो मेसिनमा डाउनलोड गर्नुहोस्।",
- "Web Application": "वेब एप्लिकेसन",
- "v2.4 Offline HTML": "v2.4 अफलाइन HTML",
- "Single-file progressive web app. Runs offline in Chrome, Edge, Safari, or Firefox with zero tracking, whole-month print/PNG export, and instant `.ICS` export.": "एकल-फाइल प्रोग्रेसिभ वेब एप। Chrome, Edge, Safari वा Firefox मा शून्य ट्र्याकिङसहित अफलाइन चल्छ, पूरा महिना प्रिन्ट/PNG निर्यात र तुरुन्त `.ICS` निर्यात।",
- "• Works 100% offline from any folder": "• कुनै पनि फोल्डरबाट १००% अफलाइन चल्छ",
- "• LocalStorage event persistence": "• LocalStorage मा कार्यक्रम सुरक्षित",
- "• All 10 Kasign photography & quote plates": "• सबै १० कासाइन फोटोग्राफी र उद्धरण प्लेट",
- "Download Web App (.HTML)": "वेब एप (.HTML) डाउनलोड",
- "Open Live in Browser →": "ब्राउजरमा खोल्नुहोस् →",
- "Windows 10 / 11": "विन्डोज १० / ११",
- "Windows Desktop": "विन्डोज डेस्कटप",
- "Native App Mode": "नेटिभ एप मोड",
- "Dedicated distraction-free desktop window for Windows 10 & 11. Launches Kalendar in a clean native app frame without browser tabs or address bars.": "विन्डोज १० र ११ का लागि ध्यान नबिथोल्ने छुट्टै डेस्कटप विन्डो। ब्राउजर ट्याब वा ठेगाना पट्टी बिना सफा नेटिभ फ्रेममा क्यालेन्डर खोल्छ।",
- "• Opens local file or GitHub Pages automatically": "• स्थानीय फाइल वा GitHub Pages आफैं खोल्छ",
- "• Pin directly to Windows Taskbar & Start": "• विन्डोज टास्कबार र स्टार्टमा सिधै पिन गर्नुहोस्",
- "Download Windows App (.BAT)": "विन्डोज एप (.BAT) डाउनलोड",
- "Double-click": "डबल-क्लिक गर्नुहोस्",
- "to launch": "चलाउन",
- "Mobile & Android": "मोबाइल र एन्ड्रोइड",
- "Built with a one-handed horizontal top navigation bar, 4×2 Android home screen widget, and bilingual English/Nepali support.": "एक हातले चलाउन मिल्ने माथिको नेभिगेसन पट्टी, ४×२ एन्ड्रोइड होम स्क्रिन विजेट, र अंग्रेजी/नेपाली द्विभाषी समर्थनसहित बनाइएको।",
- "• Add to Home Screen on iOS & Android": "• iOS र एन्ड्रोइडमा होम स्क्रिनमा थप्नुहोस्",
- "• Native Android": "• नेटिभ एन्ड्रोइड",
- "• Built-in U.S. & Nepali observance guides": "• अमेरिकी र नेपाली पर्व गाइड समावेश",
- "Preview Mobile & 4×2 Widget": "मोबाइल र ४×२ विजेट पूर्वावलोकन",
- "Download Android APK": "एन्ड्रोइड APK डाउनलोड",
- "GitHub Repository ↗": "GitHub रिपोजिटरी ↗",
- "Original Photography & Typography Series": "मौलिक फोटोग्राफी र टाइपोग्राफी श्रृङ्खला",
- "The 10 Kasign Visual Plates (": "कासाइनका १० दृश्य प्लेट (",
- "Click any plate to apply it to the live calendar": "प्लेटमा क्लिक गरी चलिरहेको पात्रोमा लागू गर्नुहोस्",
- "Official Project Documentation • Kart Production": "आधिकारिक परियोजना दस्तावेज • कार्ट प्रोडक्सन",
- "Credits, Data & Corrections": "श्रेय, तथ्याङ्क र सच्याइ",
- "Built and owned by": "निर्माता र स्वामी:",
- "Kart Production": "कार्ट प्रोडक्सन",
- ", Essex, VT) for": ", एसेक्स, VT) — यसका लागि:",
- "across web, desktop, and mobile.": "— वेब, डेस्कटप र मोबाइलमा।",
- "Visual Plates, Typography & Assets": "दृश्य प्लेट, टाइपोग्राफी र सामग्री",
- "10 Visual Plates (": "१० दृश्य प्लेट (",
- "Plain editions (01–02), scenic landscapes (03–04), scenic quote plates (05–06), Nepali AD+BS editions (07–08), and dedicated note layouts (09–10) by Kasign / Khada N. Acharya.": "सादा संस्करण (०१–०२), दृश्य परिदृश्य (०३–०४), दृश्य उद्धरण प्लेट (०५–०६), नेपाली AD+BS संस्करण (०७–०८), र समर्पित नोट लेआउट (०९–१०) — कासाइन / Khada N. Acharya द्वारा।",
- "Editorial Typefaces:": "सम्पादकीय अक्षरशैली:",
- "Fraunces, Bodoni Moda, Playfair Display, Archivo, and Tiro Devanagari Hindi.": "Fraunces, Bodoni Moda, Playfair Display, Archivo, र Tiro Devanagari Hindi।",
- "Multi-Platform Builds:": "बहु-प्लेटफर्म संस्करण:",
- "Offline Web HTML, Windows Desktop App, and mobile widget support with whole-month print and PNG export.": "अफलाइन वेब HTML, विन्डोज डेस्कटप एप, र पूरा महिना प्रिन्ट तथा PNG निर्यातसहित मोबाइल विजेट समर्थन।",
- "Updates": "अद्यावधिक",
- "Opens the Kalendar website. If a new version is out, download it from the Android card on the Downloads page.": "क्यालेन्डर वेबसाइट खोल्छ। नयाँ संस्करण आएमा डाउनलोड पृष्ठको एन्ड्रोइड कार्डबाट डाउनलोड गर्नुहोस्।",
- "Check for updates ↗": "अद्यावधिक जाँच्नुहोस् ↗",
- "Calendar Data & Corrections (": "पात्रो तथ्याङ्क र सच्याइ (",
- "Nepali BS dates (1978–2088 BS), 2083 BS Government of Nepal festival dates, and U.S. Federal Holidays are built into the calendar data and can be updated or corrected as official schedules are published.": "नेपाली BS मिति (१९७८–२०८८ BS), २०८३ BS का नेपाल सरकारका चाडपर्व मिति, र अमेरिकी संघीय बिदाहरू पात्रो डेटामा समावेश छन् र आधिकारिक तालिका प्रकाशित हुँदै जाँदा अद्यावधिक वा सच्याउन सकिन्छ।",
- "Kart Production on GitHub ↗": "GitHub मा कार्ट प्रोडक्सन ↗",
- "Report a wrong date ↗": "गलत मिति रिपोर्ट गर्नुहोस् ↗",
- "Report a wrong date": "गलत मिति रिपोर्ट गर्नुहोस्",
- "Calendar data (Nepali BS months and festivals) is built in and updates online when you are connected. Nepali BS dates are built in for 2082–2088 BS. 2083 matches published calendars; later years come from public converter tables and are not independently checked. Festival dates for 2083 BS (April 2026 – April 2027) come from the Government of Nepal holiday notice as reproduced by public sources, plus nepcalendar.com for Tihar; they can be edited in the FEST list. Tithi, Purnima and Aunsi are calculated and approximate. Sample quotes are original placeholders; edit them in the DESIGNS list. Photos you add stay on your device and are used only for the current session.": "पात्रो डेटा (नेपाली BS महिना र चाडपर्व) एपमै समावेश छ र इन्टरनेटमा जोडिएको बेला अद्यावधिक हुन्छ। नेपाली BS मिति २०८२–२०८८ का लागि समावेश छ। २०८३ प्रकाशित पात्रोसँग मेल खान्छ; पछिका वर्ष सार्वजनिक कन्भर्टर तालिकाबाट लिइएका हुन् र स्वतन्त्र रूपमा जाँचिएका छैनन्। २०८३ BS (अप्रिल २०२६ – अप्रिल २०२७) का चाडपर्व मिति नेपाल सरकारको बिदा सूचनाबाट सार्वजनिक स्रोतमार्फत र तिहारका लागि nepcalendar.com बाट लिइएका हुन्; ती FEST सूचीमा सम्पादन गर्न सकिन्छ। तिथि, पूर्णिमा र औँसी गणना गरिएका र अनुमानित हुन्। नमुना उद्धरण मौलिक प्लेसहोल्डर हुन्; DESIGNS सूचीमा सम्पादन गर्नुहोस्। तपाईंले थपेका फोटो तपाईंकै उपकरणमा रहन्छन् र हालको सत्रमा मात्र प्रयोग हुन्छन्।",
- "· 2083 BS matches published calendars. 1978–2082 BS come from public converter tables, checked for consistency (every Nepali New Year falls on 13, 14 or 15 April). 2084 BS onward is projected until the official calendar is published.": "· २०८३ BS प्रकाशित पात्रोसँग मेल खान्छ। १९७८–२०८२ BS सार्वजनिक कन्भर्टर तालिकाबाट लिइएका हुन् र एकरूपता जाँचिएको छ (हरेक नेपाली नयाँ वर्ष अप्रिल १३, १४ वा १५ मा पर्छ)। २०८४ BS देखि आधिकारिक पात्रो प्रकाशित नभएसम्म अनुमानित हो।",
- "Made with care by Kasign · Kart Production": "कासाइन · कार्ट प्रोडक्सनद्वारा माया र ध्यानसहित बनाइएको",
- "Add Minimalist Event": "सरल कार्यक्रम थप्नुहोस्",
- "Event Title": "कार्यक्रमको शीर्षक",
- "Date": "मिति",
- "Time": "समय",
- "Category Tag": "वर्ग ट्याग",
- "• Note": "• नोट",
- "🎂 Birthday": "🎂 जन्मदिन",
- "💍 Anniversary": "💍 वार्षिकोत्सव",
- "📝 Exam": "📝 परीक्षा",
- "🎉 Party": "🎉 पार्टी",
- "💼 Work": "💼 काम",
- "✈ Trip": "✈ यात्रा",
- "Birthday": "जन्मदिन",
- "Anniversary": "वार्षिकोत्सव",
- "Exam": "परीक्षा",
- "Party": "पार्टी",
- "Work": "काम",
- "Trip": "यात्रा",
- "Marker Color": "चिन्ह रङ",
- "No color": "रङ छैन",
- "Obsidian Black": "कालो",
- "Cobalt Blue": "निलो",
- "Emerald Green": "हरियो",
- "Amber Gold": "सुनौलो",
- "Plum Purple": "बैजनी",
- "Crimson Red": "रातो",
- "Every year (Annual recurrence)": "हरेक वर्ष (वार्षिक दोहोरिने)",
- "Cancel": "रद्द गर्नुहोस्",
- "Save Event": "कार्यक्रम सेभ गर्नुहोस्",
- "Action completed": "कार्य सम्पन्न",
- "No events this month": "यस महिना कुनै कार्यक्रम छैन",
- "Active": "सक्रिय",
- "Quick Plate Switch (01–10)": "छिटो प्लेट बदल (०१–१०)",
- "+ New Desktop Event": "+ नयाँ डेस्कटप कार्यक्रम",
- "No events scheduled on this date.": "यो मितिमा कुनै कार्यक्रम तय छैन।",
- "Schedule": "तालिका",
- "No events for this date. Tap + to create one.": "यो मितिमा कार्यक्रम छैन। बनाउन + थिच्नुहोस्।",
- "Expand Full": "पूर्ण हेर्नुहोस्",
- "Android 4×2 Home Widget": "एन्ड्रोइड ४×२ होम विजेट",
- "Live Preview": "प्रत्यक्ष पूर्वावलोकन",
- "Kalendar • Kasign": "क्यालेन्डर • कासाइन",
- "Mirrors the native Android": "यसले नेटिभ एन्ड्रोइडको प्रतिरूप देखाउँछ:",
- "home screen widget included in the Kart Production APK build.": "होम स्क्रिन विजेट, जुन कार्ट प्रोडक्सन APK बिल्डमा समावेश छ।",
- "Explore Android, Web & Windows Releases": "एन्ड्रोइड, वेब र विन्डोज संस्करण हेर्नुहोस्",
- "No scheduled events. Click \"+ Add\" to plan your day.": "कुनै तय कार्यक्रम छैन। दिन योजना गर्न \"+ थप्नुहोस्\" थिच्नुहोस्।",
- "Remove": "हटाउनुहोस्",
- "No matching events or festivals found.": "मिल्दो कार्यक्रम वा चाडपर्व भेटिएन।",
- "Festival / Observance": "चाडपर्व / पर्व",
- "Every year": "हरेक वर्ष",
- "Yearly": "वार्षिक",
- "Primary Navigation": "मुख्य नेभिगेसन",
- "Switch Editorial Font (Fraunces / Bodoni Moda / Playfair)": "सम्पादकीय फन्ट बदल्नुहोस् (Fraunces / Bodoni Moda / Playfair)",
- "Switch Language EN / Nepali": "भाषा बदल्नुहोस् EN / नेपाली",
- "Toggle Dark Mode": "डार्क मोड बदल्नुहोस्",
- "Switch EN / नेपाली": "भाषा बदल्नुहोस् EN / नेपाली",
- "Mobile App Views": "मोबाइल एप दृश्य",
- "Minimize": "सानो पार्नुहोस्",
- "Maximize to Full Screen": "पूर्ण स्क्रिन गर्नुहोस्",
- "Close Demo Window": "डेमो विन्डो बन्द गर्नुहोस्",
- "Previous Month": "अघिल्लो महिना",
- "Next Month": "अर्को महिना",
- "Add Event": "कार्यक्रम थप्नुहोस्",
- "Remove Event": "कार्यक्रम हटाउनुहोस्",
- "Tap to write": "लेख्न थिच्नुहोस्",
- "Search all events, birthdays, trips, and festivals...": "सबै कार्यक्रम, जन्मदिन, यात्रा र चाडपर्व खोज्नुहोस्...",
- "Your own quote (optional)": "आफ्नै उद्धरण (ऐच्छिक)",
- "Author or caption": "लेखक वा क्याप्सन",
- "e.g., Design Review with Kasign": "जस्तै: कासाइनसँग डिजाइन समीक्षा",
- "Jumped to today": "आजको मितिमा जानुभयो",
- "Event saved to Kalendar": "कार्यक्रम क्यालेन्डरमा सेभ भयो",
- "Event removed": "कार्यक्रम हटाइयो",
- "Cleared custom photo": "आफ्नो फोटो हटाइयो",
- "Exported JSON backup": "JSON ब्याकअप निर्यात भयो",
- "Imported JSON backup": "JSON ब्याकअप आयात भयो",
- "Invalid JSON backup file": "JSON ब्याकअप फाइल मान्य छैन",
- "Custom photo applied to Kasign Plate (Plates 03–10)": "आफ्नो फोटो कासाइन प्लेटमा लागू भयो (प्लेट ०३–१०)",
- "Downloaded Windows Desktop Launcher (.BAT)": "विन्डोज डेस्कटप लन्चर (.BAT) डाउनलोड भयो",
- "Downloaded index.html — ready to upload to your repository": "index.html डाउनलोड भयो — रिपोजिटरीमा अपलोड गर्न तयार",
- "Exported Kalendar-by-Kasign-2026.ics": "Kalendar-by-Kasign-2026.ics निर्यात भयो"
-};
-    const I18N_MONTHS = { January:'जनवरी', February:'फेब्रुअरी', March:'मार्च', April:'अप्रिल', May:'मे', June:'जुन', July:'जुलाई', August:'अगस्ट', September:'सेप्टेम्बर', October:'अक्टोबर', November:'नोभेम्बर', December:'डिसेम्बर',
-      Jan:'जनवरी', Feb:'फेब्रुअरी', Mar:'मार्च', Apr:'अप्रिल', Jun:'जुन', Jul:'जुलाई', Aug:'अगस्ट', Sep:'सेप्टेम्बर', Sept:'सेप्टेम्बर', Oct:'अक्टोबर', Nov:'नोभेम्बर', Dec:'डिसेम्बर',
-      Sunday:'आइतबार', Monday:'सोमबार', Tuesday:'मंगलबार', Wednesday:'बुधबार', Thursday:'बिहीबार', Friday:'शुक्रबार', Saturday:'शनिबार',
-      Sun:'आइत', Mon:'सोम', Tue:'मंगल', Wed:'बुध', Thu:'बिही', Fri:'शुक्र', Sat:'शनि' };
-    const I18N_PATTERNS = [
-      [/^Plate (\d+)$/, m => `प्लेट ${toNepaliDigits(m[1])}`],
-      [/^Kasign Plate (\d+)$/, m => `कासाइन प्लेट ${toNepaliDigits(m[1])}`],
-      [/^Kalendar By Kasign • Plate (\d+)$/i, m => `क्यालेन्डर बाई कासाइन • प्लेट ${toNepaliDigits(m[1])}`],
-      [/^Kasign Plate (\d+) • (.*)$/, m => `कासाइन प्लेट ${toNepaliDigits(m[1])} • ${m[2]}`],
-      [/^Plate (\d+) • (.*)$/, m => `प्लेट ${toNepaliDigits(m[1])} • ${m[2]}`],
-      [/^(\d+) Scheduled Items?$/, m => `${toNepaliDigits(m[1])} तय गरिएका कार्यक्रम`],
-      [/^Applied Kasign Plate (\d+) \((.*)\)$/, m => `कासाइन प्लेट ${toNepaliDigits(m[1])} लागू भयो (${m[2]})`],
-      [/^Loaded Kasign Plate (\d+) \((.*)\)$/, m => `कासाइन प्लेट ${toNepaliDigits(m[1])} खुल्यो (${m[2]})`],
-      [/^Calendar display: (.*)$/, m => `पात्रो प्रदर्शन: ${m[1]}`],
-      [/^Editorial typeface: (.*)$/, m => `सम्पादकीय फन्ट: ${m[1]}`],
-      [/^Export aspect set to (.*)$/, m => `निर्यात अनुपात: ${m[1]}`],
-      [/^Exported full (.*) calendar PNG \(Plate (\d+)\)$/, m => `पूरा ${m[1]} पात्रो PNG निर्यात भयो (प्लेट ${toNepaliDigits(m[2])})`],
-    ];
-    function i18nNorm(t) { return t.replace(/\s+/g, ' ').trim(); }
-    function i18nLookup(raw) {
-      const key = i18nNorm(raw);
-      if (!key || !/[A-Za-z]/.test(key)) return null;
-      if (Object.prototype.hasOwnProperty.call(I18N_NE, key)) return I18N_NE[key];
-      for (const [re, fn] of I18N_PATTERNS) { const m = key.match(re); if (m) return fn(m); }
-      // dates such as "December 2026", "Thursday, Dec 10", "Dec 10, 2026"
-      if (/^[A-Za-z0-9 ,•·.\/–\-\u0900-\u097F]+$/.test(key)) {
-        const words = key.match(/[A-Za-z]+/g);
-        if (words && words.every(w => I18N_MONTHS[w])) {
-          return key.replace(/[A-Za-z]+/g, w => I18N_MONTHS[w]).replace(/\d+/g, d => toNepaliDigits(d));
-        }
-      }
-      // "2026-12-24 • Festival / Observance": translate each segment we know
-      if (key.includes(' • ')) {
-        let hit = false;
-        const out = key.split(' • ').map(seg => {
-          if (Object.prototype.hasOwnProperty.call(I18N_NE, seg)) { hit = true; return I18N_NE[seg]; }
-          return seg;
-        }).join(' • ');
-        if (hit) return out;
-      }
-      return null;
-    }
-    const i18nStore = new WeakMap();
-    const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
-    function i18nTextNode(node) {
-      const rec = i18nStore.get(node);
-      if (currentLang === 'ne') {
-        if (rec && node.nodeValue === rec.tr) return;
-        const raw = node.nodeValue;
-        const tr = i18nLookup(raw);
-        if (tr == null) { i18nStore.delete(node); return; }
-        const out = raw.match(/^\s*/)[0] + tr + raw.match(/\s*$/)[0];
-        i18nStore.set(node, { orig: raw, tr: out });
-        node.nodeValue = out;
-      } else if (rec) {
-        if (node.nodeValue === rec.tr) node.nodeValue = rec.orig;
-        i18nStore.delete(node);
-      }
-    }
-    function i18nElementAttrs(el) {
-      let rec = i18nStore.get(el);
-      for (const a of I18N_ATTRS) {
-        if (!el.hasAttribute(a)) continue;
-        const cur = el.getAttribute(a);
-        const r = rec && rec[a];
-        if (currentLang === 'ne') {
-          if (r && cur === r.tr) continue;
-          const tr = i18nLookup(cur);
-          if (tr == null) { if (r) delete rec[a]; continue; }
-          if (!rec) { rec = {}; i18nStore.set(el, rec); }
-          rec[a] = { orig: cur, tr };
-          el.setAttribute(a, tr);
-        } else if (r) {
-          if (cur === r.tr) el.setAttribute(a, r.orig);
-          delete rec[a];
-        }
-      }
-    }
-    function i18nWalk(root) {
-      if (!root) return;
-      if (root.nodeType === 3) { i18nTextNode(root); return; }
-      if (root.nodeType !== 1) return;
-      const skip = n => n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(n.tagName);
-      if (skip(root)) return;
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-        acceptNode: n => skip(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
-      });
-      i18nElementAttrs(root);
-      let n;
-      while ((n = walker.nextNode())) {
-        if (n.nodeType === 3) i18nTextNode(n); else i18nElementAttrs(n);
-      }
-    }
-    function applyPageLanguage() {
-      document.documentElement.lang = currentLang === 'ne' ? 'ne' : 'en';
-      i18nWalk(document.body);
-    }
-    let i18nQueued = false;
-    const i18nPending = new Set();
-    new MutationObserver(muts => {
-      if (currentLang !== 'ne') return;
-      for (const m of muts) {
-        if (m.type === 'characterData') i18nPending.add(m.target);
-        else m.addedNodes.forEach(n => i18nPending.add(n));
-      }
-      if (i18nQueued) return;
-      i18nQueued = true;
-      requestAnimationFrame(() => {
-        i18nQueued = false;
-        const nodes = Array.from(i18nPending); i18nPending.clear();
-        nodes.forEach(n => { if (n.isConnected) i18nWalk(n); });
-      });
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-
-    function applyLanguageUI() {
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ne' : 'en';
       const label = document.getElementById('lang-label');
       if (label) label.textContent = currentLang === 'en' ? 'EN' : 'नेपाली';
       const mobPill = document.getElementById('mobile-lang-pill');
@@ -1824,14 +1310,6 @@ function applyData(d){
       renderWebAppCalendar();
       renderPlatesGallery();
       renderToolsSearch();
-      applyPageLanguage();
-    }
-    // ===== end whole-page language =====
-
-    function toggleLanguage() {
-      currentLang = currentLang === 'en' ? 'ne' : 'en';
-      try { localStorage.setItem('kalendar_lang', currentLang); } catch (e) {}
-      applyLanguageUI();
       showToast(currentLang === 'ne' ? 'भाषा: नेपाली (Bikram Sambat सक्रिय)' : 'Language: English (AD + BS)');
     }
 
@@ -1846,41 +1324,7 @@ function applyData(d){
     }
 
     // Navigation View Switcher
-    // Mobile drop-down menu
-    const MENU_LABELS = { 'mobile-home': 'Mobile Demo', 'windows-demo': 'Windows Demo', 'web-app': 'Calendar', 'tools': 'Tools & Studio', 'credits': 'Credits & Data' };
-    function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      if (!menu) return;
-      const open = menu.classList.contains('hidden');
-      menu.classList.toggle('hidden', !open);
-      document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
-      document.getElementById('mobile-menu-arrow').style.transform = open ? 'rotate(180deg)' : '';
-    }
-    function closeMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      if (!menu || menu.classList.contains('hidden')) return;
-      toggleMobileMenu();
-    }
-    function updateMobileMenu(viewName) {
-      const label = document.getElementById('mobile-menu-label');
-      if (label) label.textContent = viewName === 'showcase'
-        ? (document.documentElement.classList.contains('in-app') ? 'Designs' : 'Downloads & Plates')
-        : (MENU_LABELS[viewName] || '');
-      document.querySelectorAll('.mobile-menu-item').forEach(b => {
-        const on = b.dataset.menuView === viewName;
-        b.classList.toggle('text-zinc-900', on);
-        b.classList.toggle('dark:text-white', on);
-        b.classList.toggle('font-semibold', on);
-        const ck = b.querySelector('.menu-check');
-        if (ck) ck.classList.toggle('hidden', !on);
-      });
-      closeMobileMenu();
-    }
-    document.addEventListener('click', (e) => { if (!e.target.closest('#mobile-menu-wrap')) closeMobileMenu(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
-
     function switchMainView(viewName) {
-      if (document.documentElement.classList.contains('in-app') && (viewName === 'mobile-home' || viewName === 'windows-demo')) viewName = 'web-app';
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`view-${viewName}`);
       if (target) target.classList.remove('hidden');
@@ -1896,7 +1340,6 @@ function applyData(d){
         activeBtn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
       }
 
-      updateMobileMenu(viewName);
       if (viewName === 'web-app') renderWebAppCalendar();
       if (viewName === 'mobile-home') renderMobileScreen();
       if (viewName === 'windows-demo') renderWindowsDemo();
@@ -1915,7 +1358,7 @@ function applyData(d){
 
       const dateObj = new Date(currentYear, currentMonth, 1);
       const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
-      const bsHeaderInfo = getBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
       const firstDay = dateObj.getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const dayEvents = getEventsForDate(selectedDateStr);
@@ -1927,10 +1370,10 @@ function applyData(d){
       }
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const bsDay = getBSDate(dStr);
+        const bsDay = getApproxBSDate(dStr);
         const isSel = dStr === selectedDateStr;
         const hasEv = getEventsForDate(dStr).length > 0;
-        const hol = holidayOn(dStr);
+        const hol = US_HOLIDAYS_2026.find(h => h.date === dStr);
         miniGridCells += `
           <button onclick="selectWebAppDate('${dStr}'); renderWindowsDemo();" class="h-14 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${isSel ? 'border-zinc-900 dark:border-white bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'border-zinc-100 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}">
             <div class="flex items-center justify-between w-full">
@@ -2003,7 +1446,7 @@ function applyData(d){
           <div class="border-b border-zinc-200/70 dark:border-zinc-800 pb-2.5">
             <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Selected Date</p>
             <p class="font-display font-bold text-base mt-0.5">${selectedDateStr}</p>
-            <p class="text-xs font-nepali text-zinc-500">${getBSDate(selectedDateStr).bsMonthNe} ${getBSDate(selectedDateStr).bsDayNe}, ${getBSDate(selectedDateStr).bsYearNe} BS</p>
+            <p class="text-xs font-nepali text-zinc-500">${getApproxBSDate(selectedDateStr).bsMonthNe} ${getApproxBSDate(selectedDateStr).bsDayNe}, ${getApproxBSDate(selectedDateStr).bsYearNe} BS</p>
           </div>
           <div class="space-y-2">
             ${dayEvents.length === 0
@@ -2028,7 +1471,7 @@ function applyData(d){
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
       const text = document.getElementById('toast-message');
-      text.textContent = currentLang === 'ne' ? (i18nLookup(msg) || msg) : msg;
+      text.textContent = msg;
       banner.classList.remove('hidden');
       banner.classList.add('flex');
       clearTimeout(window._toastTimer);
@@ -2056,7 +1499,7 @@ function applyData(d){
     function selectMobileDate(dateStr) {
       selectedDateStr = dateStr;
       const dObj = new Date(dateStr + 'T12:00:00');
-      const bs = getBSDate(dateStr);
+      const bs = getApproxBSDate(dateStr);
       const dayName = dObj.toLocaleDateString('en-US', { weekday: 'long' });
       const monthDay = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       document.getElementById('mobile-header-subtitle').textContent = `${dayName} • ${bs.bsMonthNe} ${bs.bsYearNe}`;
@@ -2070,7 +1513,7 @@ function applyData(d){
       const container = document.getElementById('mobile-screen-body');
       if (!container) return;
 
-      const bsInfo = getBSDate(selectedDateStr);
+      const bsInfo = getApproxBSDate(selectedDateStr);
       const dObjHeader = new Date(selectedDateStr + 'T12:00:00');
       document.getElementById('mobile-header-subtitle').textContent = `${dObjHeader.toLocaleDateString('en-US', { weekday: 'long' })} • ${bsInfo.bsMonthNe} ${bsInfo.bsYearNe}`;
       document.getElementById('mobile-header-title').textContent = currentLang === 'ne'
@@ -2084,12 +1527,15 @@ function applyData(d){
         container.innerHTML = `
           <!-- Horizontal Week Strip -->
           <div class="grid grid-cols-7 gap-1 text-center">
-            ${[0, 1, 2, 3, 4, 5, 6].map(i => {
-              const dt = new Date(selectedDateStr + 'T12:00:00');
-              dt.setDate(dt.getDate() - dt.getDay() + i);
-              const date = isoOf(dt);
-              return { day: 'SMTWTFS'[i], num: dt.getDate(), bs: getBSDate(date).bsDayNe, date };
-            }).map(item => {
+            ${[
+              { day: 'S', num: 6, bs: '२१', date: '2026-12-06' },
+              { day: 'M', num: 7, bs: '२२', date: '2026-12-07' },
+              { day: 'T', num: 8, bs: '२३', date: '2026-12-08' },
+              { day: 'W', num: 9, bs: '२४', date: '2026-12-09' },
+              { day: 'T', num: 10, bs: '२५', date: '2026-12-10' },
+              { day: 'F', num: 11, bs: '२६', date: '2026-12-11' },
+              { day: 'S', num: 12, bs: '२७', date: '2026-12-12' },
+            ].map(item => {
               const isSelected = item.date === selectedDateStr;
               return `
                 <button onclick="selectMobileDate('${item.date}')" class="py-2 rounded-2xl flex flex-col items-center gap-0.5 transition-all ${isSelected ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}">
@@ -2143,21 +1589,21 @@ function applyData(d){
           </div>
         `;
       } else if (activeMobileTab === 'month') {
-        const days = Array.from({ length: new Date(currentYear, currentMonth + 1, 0).getDate() }, (_, i) => i + 1);
+        const days = Array.from({ length: 31 }, (_, i) => i + 1);
         container.innerHTML = `
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold">${new Date(currentYear, currentMonth, 1).toLocaleString('en-US', { month: 'long' })} ${currentYear} • ${bsMonthSpan(currentYear, currentMonth)}</span>
+              <span class="text-xs font-bold">December 2026 • मंसिर / पुष २०८३</span>
               <button onclick="switchMainView('web-app')" class="text-[11px] font-semibold underline">Expand Full</button>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-zinc-400">
               <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center">
-              ${'<span></span>'.repeat(new Date(currentYear, currentMonth, 1).getDay())}
+              <span></span><span></span>
               ${days.map(d => {
-                const dStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const bsMini = getBSDate(dStr).bsDay;
+                const dStr = `2026-12-${String(d).padStart(2, '0')}`;
+                const bsMini = ((d + 15) % 30) + 1;
                 const isToday = dStr === selectedDateStr;
                 const hasEv = getEventsForDate(dStr).length > 0;
                 return `
@@ -2174,8 +1620,8 @@ function applyData(d){
       } else if (activeMobileTab === 'holidays') {
         container.innerHTML = `
           <div class="space-y-2.5">
-            <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">${currentYear} U.S. & Nepali Observances</p>
-            ${holidaysOfYear(currentYear).map(h => `
+            <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">2026 U.S. & Nepali Observances</p>
+            ${US_HOLIDAYS_2026.map(h => `
               <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/50 flex items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-semibold block ${currentLang === 'ne' ? 'font-nepali' : ''}">${currentLang === 'ne' ? h.nameNe : h.name}</span>
@@ -2195,22 +1641,22 @@ function applyData(d){
               <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Android 4×2 Home Widget</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">Live Preview</span>
             </div>
-            <div class="p-4 rounded-3xl border border-white/10 shadow-lg space-y-3" style="background:var(--kp-ink,#18181b);color:var(--kp-bg,#fff)">
+            <div class="p-4 rounded-3xl bg-zinc-900 text-white border border-zinc-700 shadow-lg space-y-3">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="text-[10px] uppercase tracking-widest opacity-70">Kalendar • Kasign</p>
-                  <p class="font-display text-2xl font-bold mt-0.5">${currentLang === 'ne' ? `${getBSDate(TODAY).bsMonthNe} ${getBSDate(TODAY).bsDayNe}, ${getBSDate(TODAY).bsYearNe}` : new Date(TODAY + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                  <p class="text-xs font-nepali opacity-80">${currentLang === 'ne' ? new Date(TODAY + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : `${new Date(TODAY + 'T12:00:00').toLocaleDateString('ne-NP', { weekday: 'long' })} • ${getBSDate(TODAY).bsMonthNe} ${getBSDate(TODAY).bsDayNe}`}</p>
+                  <p class="text-[10px] uppercase tracking-widest text-zinc-400">Kalendar • Kasign</p>
+                  <p class="font-display text-2xl font-bold mt-0.5">${currentLang === 'ne' ? 'मंसिर २४, २०८३' : 'Dec 10, 2026'}</p>
+                  <p class="text-xs font-nepali text-zinc-300">${currentLang === 'ne' ? 'Thursday • Dec 10' : 'बिहीबार • मंसिर २४, २०८३ BS'}</p>
                 </div>
                 <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center font-display font-bold text-lg">
                   ${currentLang === 'ne' ? '२४' : '10'}
                 </div>
               </div>
-              <div class="pt-2 border-t border-white/10 text-[11px] opacity-80 italic">
+              <div class="pt-2 border-t border-white/10 text-[11px] text-zinc-300 italic">
                 "${quoteText}"
               </div>
             </div>
-            <p class="text-[11px] text-zinc-500 dark:opacity-70 leading-relaxed">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
               Mirrors the native Android <code class="text-zinc-800 dark:text-zinc-200">KalendarWidgetProvider</code> home screen widget included in the Kart Production APK build.
             </p>
             <button onclick="switchMainView('showcase')" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold">
@@ -2268,52 +1714,6 @@ function applyData(d){
       showToast(isMon ? 'Week starts Monday' : 'Week starts Sunday');
     }
 
-    // Applies the active plate's colors to the main calendar (light + dark mode)
-    function plateLuminance(hex) {
-      const h = hex.replace('#', '');
-      const [r, g, b] = [0, 2, 4].map(i => {
-        const c = parseInt(h.slice(i, i + 2), 16) / 255;
-        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
-    function plateContrast(a, b) {
-      const la = plateLuminance(a), lb = plateLuminance(b);
-      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-    }
-    function applyPlateThemeToCalendar(plate) {
-      const root = document.documentElement;
-      const siteDark = root.classList.contains('dark');
-      const plateIsDark = plateLuminance(plate.pageBg) < 0.18;
-      let bg = plate.pageBg, ink = plate.inkColor;
-      const accent = plate.accentColor;
-      if (siteDark && !plateIsDark) {
-        // light plate shown in dark mode: dark surface tinted with the plate accent
-        bg = `color-mix(in srgb, ${accent} 14%, #18181b)`;
-        ink = '#f4f4f5';
-      }
-      const accentOnDark = plateContrast('#18181b', accent) > plateContrast('#ffffff', accent);
-      const set = (k, v) => root.style.setProperty(k, v);
-      set('--kp-bg', bg);
-      set('--kp-ink', ink);
-      set('--kp-ink-title', ink);
-      set('--kp-accent', accent);
-      set('--kp-on-accent', accentOnDark ? '#18181b' : '#ffffff');
-      set('--kp-muted', `color-mix(in srgb, ${ink} 55%, transparent)`);
-      set('--kp-line', `color-mix(in srgb, ${ink} 14%, transparent)`);
-      set('--kp-cell', `color-mix(in srgb, ${ink} 3%, transparent)`);
-      set('--kp-panel', `color-mix(in srgb, ${ink} 6%, ${bg})`);
-      set('--kp-card', (siteDark || plateIsDark) ? `color-mix(in srgb, ${ink} 8%, ${bg})` : `color-mix(in srgb, #ffffff 60%, ${bg})`);
-      // heading color: the plate's header color when readable on the page, else the ink color
-      const head = (!siteDark && plateContrast(plate.headerBg, plate.pageBg) >= 4.5) ? plate.headerBg : ink;
-      set('--kp-head', head);
-    }
-    new MutationObserver(() => {
-      if (typeof KASIGN_PLATES !== 'undefined' && typeof activePlateIndex !== 'undefined') {
-        applyPlateThemeToCalendar(KASIGN_PLATES[activePlateIndex]);
-      }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
     // Full Web App Calendar Renderer
     function renderWebAppCalendar() {
       const grid = document.getElementById('webapp-calendar-grid');
@@ -2337,11 +1737,10 @@ function applyData(d){
       const dateObj = new Date(currentYear, currentMonth, 1);
       const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
       const plate = KASIGN_PLATES[activePlateIndex];
-      const bsHeaderInfo = getBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
-      applyPlateThemeToCalendar(plate);
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
 
       monthTitle.textContent = `${monthName} ${currentYear}`;
-      if (bsMonthTitle) bsMonthTitle.textContent = `${bsMonthSpan(currentYear, currentMonth)} BS`;
+      if (bsMonthTitle) bsMonthTitle.textContent = `${bsHeaderInfo.bsMonthNe} ${bsHeaderInfo.bsYearNe} BS`;
 
       const displayQuote = customQuoteOverride
         ? (customAuthorOverride ? `${customQuoteOverride} — ${customAuthorOverride}` : customQuoteOverride)
@@ -2408,9 +1807,9 @@ function applyData(d){
 
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const bsDayInfo = getBSDate(dateStr);
+        const bsDayInfo = getApproxBSDate(dateStr);
         const dayEvents = getEventsForDate(dateStr);
-        const holiday = holidayOn(dateStr);
+        const holiday = US_HOLIDAYS_2026.find(h => h.date === dateStr);
         const isSelected = dateStr === selectedDateStr;
 
         const primaryNum = calendarDateMode === 'BS'
@@ -2462,12 +1861,12 @@ function applyData(d){
       if (!label || !list) return;
 
       const dObj = new Date(selectedDateStr + 'T12:00:00');
-      const bsInfo = getBSDate(selectedDateStr);
+      const bsInfo = getApproxBSDate(selectedDateStr);
       label.textContent = dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
       if (bsLabel) bsLabel.textContent = `${bsInfo.bsMonthNe} ${bsInfo.bsDayNe}, ${bsInfo.bsYearNe} BS`;
 
       const dayEvents = getEventsForDate(selectedDateStr);
-      const holiday = holidayOn(selectedDateStr);
+      const holiday = US_HOLIDAYS_2026.find(h => h.date === selectedDateStr);
 
       let html = '';
       if (holiday) {
@@ -2510,12 +1909,12 @@ function applyData(d){
     }
 
     function jumpToToday() {
-      currentYear = Number(TODAY.slice(0, 4));
-      currentMonth = Number(TODAY.slice(5, 7)) - 1;
-      selectedDateStr = TODAY;
+      currentYear = 2026;
+      currentMonth = 11;
+      selectedDateStr = '2026-12-10';
       if (isYearGridView) toggleYearGridMode();
       renderWebAppCalendar();
-      showToast('Jumped to today');
+      showToast('Jumped to Dec 10, 2026');
     }
 
     // Modal & Event CRUD
@@ -2575,7 +1974,7 @@ function applyData(d){
 
       const combined = [
         ...events.map(ev => ({ id: ev.id, date: ev.date, title: ev.title, meta: `${ev.tag} • ${ev.time}${ev.everyYear ? ' • Every year' : ''}`, color: ev.color, isUser: true })),
-        ...holidaysOfYear(currentYear).map(h => ({ date: h.date, title: `★ ${currentLang === 'ne' ? h.nameNe : h.name}`, meta: 'Festival / Observance', color: '#D97706', isUser: false }))
+        ...US_HOLIDAYS_2026.map(h => ({ date: h.date, title: `★ ${currentLang === 'ne' ? h.nameNe : h.name}`, meta: 'Festival / Observance', color: '#D97706', isUser: false }))
       ];
 
       const filtered = q
@@ -2672,7 +2071,7 @@ function applyData(d){
 
       const dateObj = new Date(currentYear, currentMonth, 1);
       const monthName = dateObj.toLocaleString('en-US', { month: 'long' });
-      const bsHeaderInfo = getBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
+      const bsHeaderInfo = getApproxBSDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-15`);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 54px Georgia, serif';
@@ -2731,9 +2130,9 @@ function applyData(d){
             }
 
             const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
-            const bsDayInfo = getBSDate(dateStr);
+            const bsDayInfo = getApproxBSDate(dateStr);
             const dayEvents = getEventsForDate(dateStr);
-            const holiday = holidayOn(dateStr);
+            const holiday = US_HOLIDAYS_2026.find(h => h.date === dateStr);
             const isSelected = dateStr === selectedDateStr;
 
             ctx.fillStyle = '#FFFFFF';
@@ -2850,7 +2249,7 @@ function applyData(d){
     function convertADtoBS() {
       const val = document.getElementById('tools-ad-input')?.value;
       if (!val) return;
-      const bs = getBSDate(val);
+      const bs = getApproxBSDate(val);
       document.getElementById('tools-ad-result').textContent = `${bs.bsDayNe} ${bs.bsMonthNe} ${bs.bsYearNe} (${bs.bsDay} ${bs.bsMonthEn} ${bs.bsYear} BS)`;
     }
 
@@ -2858,15 +2257,16 @@ function applyData(d){
       const y = Number(document.getElementById('tools-bs-year').value);
       const m = Number(document.getElementById('tools-bs-month').value);
       const d = Number(document.getElementById('tools-bs-day').value);
-      const dt = bs2ad(y, m, d);
-      document.getElementById('tools-bs-result').textContent = dt
-        ? dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-        : 'No such date';
+      const approxYear = y - 57 + (m >= 8 ? 1 : 0);
+      const approxMonth = (m + 4) % 12;
+      const approxDay = Math.min(28, Math.max(1, (d + 16) % 30 || 15));
+      const dt = new Date(approxYear, approxMonth, approxDay);
+      document.getElementById('tools-bs-result').textContent = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function calculateDaysBetween() {
       const fromVal = document.getElementById('tools-age-from').value;
-      const toVal = document.getElementById('tools-age-to').value || TODAY;
+      const toVal = document.getElementById('tools-age-to').value || '2026-12-10';
       if (!fromVal) return;
       const d1 = new Date(fromVal);
       const d2 = new Date(toVal);
@@ -2961,34 +2361,24 @@ function applyData(d){
       const fullHTML = '<!DOCTYPE html>\n' + clone.outerHTML;
       const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
       triggerFileDownload(blob, 'index.html');
-      showToast('Downloaded index.html — ready to upload to your repository');
+      showToast('Downloaded index.html — ready to upload to kartproduction/kalendarbykasign');
     }
 
-    // Android: download the newest APK straight from the latest GitHub release.
-    // If anything goes wrong, the link still opens the release page.
-    async function downloadLatestApk(e) {
-      if (e) e.preventDefault();
-      const fallback = 'https://github.com/kartproduction/kalendar/releases/latest';
-      try {
-        const res = await fetch('https://api.github.com/repos/kartproduction/kalendar/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
-        if (!res.ok) throw new Error('release lookup failed');
-        const rel = await res.json();
-        const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
-        if (!apk) throw new Error('no apk in release');
-        showToast('Downloading ' + apk.name + '…');
-        window.location.href = apk.browser_download_url;
-      } catch (err) {
-        window.location.href = fallback;
-      }
-      return false;
-    }
-
-    // Download Windows Desktop Launcher (.BAT) — always opens the website in its own app window
+    // Download Windows Desktop Launcher (.BAT) — opens local file if present, otherwise opens GitHub Pages in native app mode
     function downloadWindowsAppPackage() {
       const batScript = [
         '@echo off',
-        'title Kalendar by Kasign',
-        'set "TARGET_URL=https://kartproduction.github.io/kalendarbykasign/?app=1"',
+        'setlocal',
+        'title Kalendar by Kasign - Windows Desktop App',
+        'set "APP_DIR=%~dp0"',
+        'set "HTML_FILE=%APP_DIR%Kalendar-by-Kasign-WebApp.html"',
+        'if not exist "%HTML_FILE%" set "HTML_FILE=%APP_DIR%index.html"',
+        'if exist "%HTML_FILE%" (',
+        '  for %%I in ("%HTML_FILE%") do set "FULL_PATH=%%~fI"',
+        '  set "TARGET_URL=file:///%FULL_PATH:\\=/%"',
+        ') else (',
+        '  set "TARGET_URL=https://kartproduction.github.io/kalendarbykasign/"',
+        ')',
         'start "" msedge --app="%TARGET_URL%" 2>nul && exit /b 0',
         'start "" chrome --app="%TARGET_URL%" 2>nul && exit /b 0',
         'start "" "%TARGET_URL%"',
@@ -3013,38 +2403,22 @@ function applyData(d){
 
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
-      if (window.kalendarInApp && window.kalendarInApp()) document.documentElement.classList.add('in-app');
-      ['tools-ad-input', 'tools-age-to', 'event-date-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = TODAY; });
-      const yearSel = document.getElementById('tools-bs-year');
-      const bsNow = getBSDate(TODAY);
-      if (yearSel) {
-        yearSel.innerHTML = Object.keys(BSD).map(y => `<option value="${y}">${y}</option>`).join('');
-        yearSel.value = bsNow.bsYear;
-        document.getElementById('tools-bs-month').value = BS_MONTHS_EN.indexOf(bsNow.bsMonthEn);
-        document.getElementById('tools-bs-day').value = bsNow.bsDay;
-      }
-      convertADtoBS();
-      convertBStoAD();
       renderMobileScreen();
       renderWindowsDemo();
       renderWebAppCalendar();
       renderPlatesGallery();
       renderToolsSearch();
-      try { if (localStorage.getItem('kalendar_lang') === 'ne') { currentLang = 'ne'; applyLanguageUI(); } } catch (e) {}
-
-      if (document.documentElement.classList.contains('in-app')) {
-        switchMainView('web-app');
-      } else if (location.hash === '#get-app') {
-        switchMainView('showcase');
-        setTimeout(() => { const g = document.getElementById('get-app'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
-      }
-
-      fetch(/github\.io$/.test(location.hostname) ? 'data/calendar-data.json' : DATA_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
-        if (d && String(d.version || '') > BUILTIN_VER && applyData(d)) {
-          renderMobileScreen(); renderWindowsDemo(); renderWebAppCalendar(); renderToolsSearch();
-        }
-      }).catch(() => {});
     });
+  </script>
+<script>
+    // Direct links: kartproduction.github.io/kalendarbykasign/#downloads (also #mobile, #windows, #web, #tools, #credits)
+    (function () {
+      var VIEWS = { downloads: 'showcase', mobile: 'mobile-home', windows: 'windows-demo', web: 'web-app', tools: 'tools', credits: 'credits' };
+      function openFromHash() { var v = VIEWS[(location.hash || '').slice(1)]; if (v && window.switchMainView) switchMainView(v); }
+      window.addEventListener('DOMContentLoaded', openFromHash);
+      window.addEventListener('hashchange', openFromHash);
+      if (document.readyState !== 'loading') openFromHash();
+    })();
   </script>
 </body>
 </html>
