@@ -95,4 +95,12 @@ tb.onclick=function(){var n=dk()?"light":"dark";r.dataset.theme=n;try{localStora
 $("web").onclick=function(){try{sessionStorage.setItem("kk-site","1")}catch(e){}};
 })();
 </script>
-<script src="config.js"></script><script src="links.js"></script></body></html>
+<script src="config.js"></script><script src="links.js"></script>
+<script>
+/* Web app buttons always open the main site (kalendarbykasign), even if links.js sets another href */
+(function(){var U="https://kartproduction.github.io/kalendarbykasign/";
+var a=document.querySelectorAll("[data-web]");
+for(var i=0;i<a.length;i++){a[i].href=U;a[i].addEventListener("click",function(e){
+this.href=U;try{sessionStorage.setItem("kk-site","1")}catch(x){}})}})();
+</script>
+</body></html>
