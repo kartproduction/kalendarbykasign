@@ -1341,7 +1341,17 @@ function applyData(d){
       return out;
     }
 
-    let events = JSON.parse(localStorage.getItem('kalendar_kasign_events')) || oldAppEvents();
+    function readStore(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    // Keeps typed or imported text from being read as page code, and drops broken entries
+    function cleanEvents(list) {
+      const safe = v => String(v == null ? '' : v).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”');
+      return list.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e, i) => ({
+        ...e, id: Number(e.id) || Date.now() + i, title: safe(e.title), tag: safe(e.tag || '• Note'),
+        time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : '09:00', color: /^#[0-9a-fA-F]{3,8}$/.test(e.color) ? e.color : '', everyYear: !!e.everyYear
+      }));
+    }
+    const storedEvents = readStore('kalendar_kasign_events');
+    let events = cleanEvents(Array.isArray(storedEvents) ? storedEvents : oldAppEvents());
     let currentYear = Number(TODAY.slice(0, 4));
     let currentMonth = Number(TODAY.slice(5, 7)) - 1; // 0-indexed
     let selectedDateStr = TODAY;
@@ -1356,7 +1366,7 @@ function applyData(d){
     let customPlatePhotoUrl = '';
     let exportAspect = '9:16';
 
-    let plateNotes = JSON.parse(localStorage.getItem('kalendar_kasign_plate_notes')) || {
+    let plateNotes = readStore('kalendar_kasign_plate_notes') || {
       '09': '',
       '10': '',
       '10_next': ''
@@ -1400,7 +1410,7 @@ function applyData(d){
           if (evList) {
             const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
             const monthHolidays = holidaysOfYear(currentYear).filter(h => h.date.startsWith(monthPrefix)).map(h => `${h.date.slice(8)} ${currentLang === 'ne' ? h.nameNe : h.name}`);
-            const monthEvents = events.filter(e => e.date.startsWith(monthPrefix)).map(e => `${e.date.slice(8)} ${e.title}`);
+            const monthEvents = events.filter(e => e.date.startsWith(monthPrefix) || (e.everyYear && e.date.slice(5, 7) === monthPrefix.slice(5))).map(e => `${e.date.slice(8)} ${e.title}`);
             const items = [...monthHolidays, ...monthEvents];
             evList.innerHTML = items.length ? items.map(line => `<div class="truncate">${line}</div>`).join('') : '<div class="text-zinc-400">No events this month</div>';
           }
@@ -2203,7 +2213,7 @@ function applyData(d){
                   <p class="text-xs font-nepali opacity-80">${currentLang === 'ne' ? new Date(TODAY + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : `${new Date(TODAY + 'T12:00:00').toLocaleDateString('ne-NP', { weekday: 'long' })} • ${getBSDate(TODAY).bsMonthNe} ${getBSDate(TODAY).bsDayNe}`}</p>
                 </div>
                 <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center font-display font-bold text-lg">
-                  ${currentLang === 'ne' ? '२४' : '10'}
+                  ${currentLang === 'ne' ? getBSDate(TODAY).bsDayNe : Number(TODAY.slice(8))}
                 </div>
               </div>
               <div class="pt-2 border-t border-white/10 text-[11px] opacity-80 italic">
@@ -2498,6 +2508,7 @@ function applyData(d){
     }
 
     function changeMonth(delta) {
+      if (isYearGridView) { currentYear += delta; toggleYearGridMode(); toggleYearGridMode(); renderWebAppCalendar(); return; }
       currentMonth += delta;
       if (currentMonth > 11) {
         currentMonth = 0;
@@ -2544,7 +2555,7 @@ function applyData(d){
 
       if (!title) return;
 
-      events.push({ id: Date.now(), date, time, title, tag, color, everyYear });
+      events.push(...cleanEvents([{ id: Date.now(), date, time, title, tag, color, everyYear }]));
       saveEventsToStorage();
       selectedDateStr = date;
       document.getElementById('event-title-input').value = '';
@@ -2871,8 +2882,10 @@ function applyData(d){
       const d1 = new Date(fromVal);
       const d2 = new Date(toVal);
       const diffDays = Math.round(Math.abs((d2 - d1) / (1000 * 60 * 60 * 24)));
-      const years = Math.floor(diffDays / 365.25);
-      document.getElementById('tools-age-result').textContent = `${diffDays.toLocaleString()} days (~${years} years)`;
+      const [a, b] = d1 <= d2 ? [d1, d2] : [d2, d1];
+      let years = b.getUTCFullYear() - a.getUTCFullYear();
+      if (b.getUTCMonth() < a.getUTCMonth() || (b.getUTCMonth() === a.getUTCMonth() && b.getUTCDate() < a.getUTCDate())) years--;
+      document.getElementById('tools-age-result').textContent = `${diffDays.toLocaleString()} days (${years} full years)`;
     }
 
     function exportJSONBackup() {
@@ -2889,7 +2902,7 @@ function applyData(d){
         try {
           const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed.events)) {
-            events = parsed.events;
+            events = cleanEvents(parsed.events);
             saveEventsToStorage();
           }
           if (parsed.plateNotes && typeof parsed.plateNotes === 'object') {
@@ -2920,10 +2933,11 @@ function applyData(d){
         const tmClean = (ev.time || '09:00').replace(':', '') + '00';
         icsLines.push(
           'BEGIN:VEVENT',
+          `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
           `UID:kalendar-${ev.id}@kartproduction`,
           `DTSTART:${dtClean}T${tmClean}`,
-          `SUMMARY:${ev.title}`,
-          `CATEGORIES:${ev.tag}`,
+          `SUMMARY:${ev.title.replace(/([\\;,])/g, '\\$1')}`,
+          `CATEGORIES:${ev.tag.replace(/([\\;,])/g, '\\$1')}`,
           ...(ev.everyYear ? ['RRULE:FREQ=YEARLY'] : []),
           'END:VEVENT'
         );
@@ -2958,10 +2972,12 @@ function applyData(d){
         toast.classList.remove('flex');
       }
 
+      ['mobile-screen-body', 'webapp-calendar-grid', 'webapp-day-events-list', 'tools-search-results', 'plate-10-events-list'].forEach(id => { const el = clone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+      clone.querySelectorAll('textarea, #windows-demo-body').forEach(el => { el.textContent = ''; });
       const fullHTML = '<!DOCTYPE html>\n' + clone.outerHTML;
       const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
-      triggerFileDownload(blob, 'index.html');
-      showToast('Downloaded index.html — ready to upload to your repository');
+      triggerFileDownload(blob, 'Kalendar-by-Kasign.html');
+      showToast('Downloaded Kalendar-by-Kasign.html');
     }
 
     // Android: download the newest APK straight from the latest GitHub release.
@@ -3010,6 +3026,10 @@ function applyData(d){
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isoOf(new Date()) !== TODAY) location.reload();
+    });
 
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
