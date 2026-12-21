@@ -1480,9 +1480,14 @@ function applyData(d){
       if (!showTithi) return '';
       const p = panchang(dateStr), tags = tithiTags(dateStr);
       const main = tags.find(t => t.cls !== 'minor');
-      const label = main ? `${main.icon} ${main.text.split(' · ')[0]}` : tithiLabel(p.n);
+      let label;
+      if (main) label = `${main.icon} ${main.text.split(' · ')[0]}`;
+      else { // on narrow phone screens drop "Shukla/Krishna" so the tithi name fits
+        const parts = tithiLabel(p.n).split(' ');
+        label = parts.length > 1 ? `<span class="hidden sm:inline">${parts[0]} </span>${parts[1]}` : parts[0];
+      }
       const cls = main ? TAG_CLS[main.cls] + ' font-semibold' : 'text-zinc-400 dark:text-zinc-500';
-      return `<div class="text-[9px] leading-tight truncate ${cls}" title="${tithiLabel(p.n)} · ${p.endTxt}">${label}</div>`;
+      return `<div class="text-[8px] sm:text-[9px] leading-[1.1] [overflow-wrap:anywhere] ${cls}" title="${tithiLabel(p.n)} · ${p.endTxt}">${label}</div>`;
     }
     // Footer under the calendar: this month's festivals and the Ekadashi / Purnima / Aunsi days
     function renderObservanceFooter() {
@@ -2058,6 +2063,7 @@ function applyData(d){
       switchMainView('web-app');
       if (isYearGridView) toggleYearGridMode();
       renderWebAppCalendar();
+      if (isNativeApp()) { showToast('Preparing PDF of the whole month…'); exportPlateAsPNG(true); return; }
       setTimeout(() => {
         window.print();
       }, 150);
@@ -2837,18 +2843,54 @@ function applyData(d){
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
+      reader.onerror = () => showToast('Could not read that photo');
       reader.onload = ev => {
-        customPlatePhotoUrl = ev.target.result;
-        renderWebAppCalendar();
-        showToast('Custom photo applied to Kasign Plate (Plates 03–10)');
+        const img = new Image();
+        img.onerror = () => showToast('That file is not a photo this device can open');
+        img.onload = () => {
+          // shrink big phone photos so the page stays fast
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          customPlatePhotoUrl = c.toDataURL('image/jpeg', 0.85);
+          // Plates 01 and 02 are plain on purpose: jump to Plate 03 so the photo is visible
+          let moved = false;
+          if (parseInt(KASIGN_PLATES[activePlateIndex].id, 10) < 3) { activePlateIndex = KASIGN_PLATES.findIndex(p => parseInt(p.id, 10) >= 3); moved = true; }
+          renderWebAppCalendar();
+          showToast(moved ? 'Photo added. Switched to Plate 03 because Plates 01 and 02 stay plain.' : 'Custom photo applied to the Kasign Plate');
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function clearCustomPlatePhoto() {
       customPlatePhotoUrl = '';
       renderWebAppCalendar();
       showToast('Cleared custom photo');
+    }
+
+    function loadJsPdf() {
+      return new Promise((res, rej) => {
+        if (window.jspdf && window.jspdf.jsPDF) return res(window.jspdf.jsPDF);
+        const sc = document.createElement('script');
+        sc.src = 'js/jspdf.umd.min.js';
+        sc.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error('PDF library failed to start'));
+        sc.onerror = () => rej(new Error('PDF library missing'));
+        document.head.appendChild(sc);
+      });
+    }
+    // Puts the whole-month canvas on one A4 page and saves/shares it
+    async function canvasToPdf(canvas, filename) {
+      const JsPDF = await loadJsPdf();
+      const portrait = canvas.height >= canvas.width;
+      const doc = new JsPDF({ orientation: portrait ? 'p' : 'l', unit: 'pt', format: 'a4' });
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      const k = Math.min(pw / canvas.width, ph / canvas.height), w = canvas.width * k, h = canvas.height * k;
+      doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
+      triggerFileDownload(doc.output('blob'), filename);
+      if (!isNativeApp()) showToast('Saved ' + filename);
     }
 
     function setExportAspect(ratio) {
@@ -2867,7 +2909,7 @@ function applyData(d){
 
     // Export Whole Page of That Month's Calendar as High-Res PNG
     // Plates 01 & 02 remain strictly plain; Plates 03–10 include their artwork/photo
-    function exportPlateAsPNG() {
+    function exportPlateAsPNG(asPdf) {
       const plate = KASIGN_PLATES[activePlateIndex];
       const plateNumInt = parseInt(plate.id, 10);
       const includeVisual = plateNumInt >= 3;
@@ -2978,6 +3020,13 @@ function applyData(d){
             }
 
             let badgeY = cellY + 54;
+            if (showTithi) {
+              const pc = panchang(dateStr), neC = currentLang === 'ne', tg = tithiTags(dateStr, neC).find(t => t.cls !== 'minor');
+              ctx.fillStyle = tg ? ({ purnima: '#D97706', aunsi: '#6366F1', ekadashi: '#059669' }[tg.cls]) : '#A1A1AA';
+              ctx.font = (tg ? '600 ' : '500 ') + '12px Inter, sans-serif';
+              ctx.fillText((tg ? tg.text.split(' · ')[0] : tithiLabel(pc.n, neC)).slice(0, 24), cellX + 10, cellY + 50);
+              badgeY = cellY + 72;
+            }
             if (holiday) {
               ctx.fillStyle = '#D97706';
               ctx.font = '600 13px Inter, sans-serif';
@@ -3017,9 +3066,17 @@ function applyData(d){
           ctx.fillText('Kart Production • Kalendar by Kasign • Whole-Month Export', pad, H - 24);
         }
 
+        const baseName = `Kalendar-Kasign-${monthName}-${currentYear}-Plate-${plate.id}`;
+        if (asPdf === true) {
+          canvasToPdf(canvas, baseName + '.pdf').catch(err => {
+            showToast('PDF unavailable (' + (err && err.message || err) + '), saving PNG instead');
+            canvas.toBlob(b => triggerFileDownload(b, baseName + '.png'));
+          });
+          return;
+        }
         canvas.toBlob(blob => {
-          triggerFileDownload(blob, `Kalendar-Kasign-${monthName}-${currentYear}-Plate-${plate.id}.png`);
-          showToast(`Exported full ${monthName} ${currentYear} calendar PNG (Plate ${plate.id})`);
+          triggerFileDownload(blob, baseName + '.png');
+          if (!isNativeApp()) showToast(`Exported full ${monthName} ${currentYear} calendar PNG (Plate ${plate.id})`);
         });
       };
 
@@ -3229,7 +3286,32 @@ function applyData(d){
       showToast('Downloaded Windows Desktop Launcher (.BAT)');
     }
 
-    function triggerFileDownload(blob, filename) {
+    // Android app: the WebView ignores normal downloads, so write the file and open the share sheet (Save to Files, Drive, Print, WhatsApp...)
+    const isNativeApp = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    function blobToBase64(blob) {
+      return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    }
+    async function saveFileNative(blob, filename) {
+      const data = await blobToBase64(blob);
+      const mime = (blob.type || '').split(';')[0] || (/\.pdf$/i.test(filename) ? 'application/pdf' : /\.png$/i.test(filename) ? 'image/png' : 'application/octet-stream');
+      // 1) The app's own save bridge writes straight to the phone (Pictures/Kalendar for images, Downloads/Kalendar for the rest)
+      if (window.KalendarSave && typeof window.KalendarSave.save === 'function') {
+        const r = String(window.KalendarSave.save(filename, mime, data));
+        if (r.indexOf('ok:') === 0) { showToast('Saved ' + filename + ' to ' + r.slice(3)); return; }
+        console.warn('KalendarSave failed:', r);
+      }
+      // 2) Otherwise write a temporary file and open the Android share sheet
+      const FS = Capacitor.Plugins && Capacitor.Plugins.Filesystem, SH = Capacitor.Plugins && Capacitor.Plugins.Share;
+      if (!FS || !SH) throw new Error('this build has no way to save files');
+      const out = await FS.writeFile({ path: filename, data, directory: 'CACHE' });
+      await SH.share({ title: filename, files: [out.uri], dialogTitle: 'Save or share ' + filename });
+    }
+    function triggerFileDownload(blob, filename, doneMsg) {
+      if (isNativeApp()) {
+        saveFileNative(blob, filename)
+          .catch(err => { if (err && /cancel/i.test(String(err.message || err))) return; showToast('Could not save ' + filename + ': ' + (err && err.message || err)); });
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
