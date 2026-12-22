@@ -129,6 +129,14 @@
       }
     }
 
+    #print-tithi-list { display: none; }
+    @media print {
+      #print-tithi-list { display: block !important; break-before: page; page-break-before: always; padding-top: 6px; }
+      #print-tithi-list table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+      #print-tithi-list td, #print-tithi-list th { padding: 3px 4px; border-bottom: 1px solid #e4e4e7; vertical-align: top; }
+      #webapp-tithi-details { display: none !important; }
+    }
+
     /* ===== Plate theming for the main calendar (Kasign plates 01-10) ===== */
     #webapp-calendar-card{background:var(--kp-bg,#fff);border-color:var(--kp-line,#e4e4e7);color:var(--kp-ink,#18181b);transition:background .3s,color .3s}
     #webapp-calendar-card #webapp-weekday-row{color:var(--kp-head,var(--kp-muted,#a1a1aa));border-color:var(--kp-line,#e4e4e7)}
@@ -574,6 +582,9 @@
 
         <!-- Observances & Tithi Footer Strip (filled in by renderObservanceFooter) -->
         <div id="webapp-observances-footer" class="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400"></div>
+
+        <!-- Printed sheet only: second page with the month's tithi list -->
+        <div id="print-tithi-list"></div>
       </div>
 
       <!-- Right Sidebar: Selected Day Schedule & Kasign Visual Plate -->
@@ -692,6 +703,31 @@
             <label class="px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="studio-show-tithi" onchange="setShowTithi(this.checked)" checked /> Show tithi in calendar
             </label>
+          </div>
+
+          <div id="panchang-settings" class="space-y-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+            <p class="text-xs font-semibold">Tithi &amp; Panchang settings</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="pan-place" onchange="setPanPlace(this.value)" aria-label="Place for sunrise and tithi times" class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-medium"></select>
+              <span id="pan-custom" class="hidden flex-wrap items-center gap-1.5 text-xs">
+                <input id="pan-lat" type="number" step="0.0001" placeholder="Latitude" class="w-24 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+                <input id="pan-lon" type="number" step="0.0001" placeholder="Longitude" class="w-24 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+                <input id="pan-tz" type="number" step="0.25" placeholder="UTC hours" class="w-24 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+                <button onclick="applyCustomPlace()" class="px-3 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold">Apply</button>
+              </span>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input type="checkbox" id="ics-vrat" onchange="setIcsVrat(this.checked)" /> Add Ekadashi, Purnima and Aunsi to the .ICS export
+            </label>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="remind-on" onchange="setRemind()" /> Remind me the evening before Ekadashi, Purnima and Aunsi
+              </label>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="time" id="remind-time" onchange="setRemind()" value="20:00" class="px-2.5 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" />
+                <span id="remind-status" class="text-zinc-500"></span>
+              </div>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
@@ -1338,7 +1374,7 @@ function applyData(d){
       return hits.length ? { date: dateStr, name: hits.map(h => h.name).join(' · '), nameNe: hits.map(h => h.nameNe).join(' · ') } : undefined;
     }
 
-    // ===== Tithi / Panchang engine (calculated for Kathmandu, Nepal Time; approximate) =====
+    // ===== Tithi / Panchang engine (calculated for the chosen place, Kathmandu by default; approximate) =====
     // Moon and Sun longitudes from Meeus' astronomical formulas. Tithi = every 12 degrees of Moon-Sun angle.
     // The tithi of a day is the one running at local sunrise (the common Nepali and Indian panchang rule).
     const TITHI_EN = ['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi'];
@@ -1351,7 +1387,20 @@ function applyData(d){
     // [Shukla, Krishna] Ekadashi in each lunar month (Adhik month: Padmini, Parama)
     const EKADASHI_EN = [['Kamada','Varuthini'],['Mohini','Apara'],['Nirjala','Yogini'],['Devshayani','Kamika'],['Putrada (Pavitropana)','Aja'],['Parivartini','Indira'],['Papankusha','Rama'],['Prabodhini','Utpanna'],['Mokshada','Saphala'],['Putrada','Shattila'],['Jaya','Vijaya'],['Amalaki','Papamochani']];
     const EKADASHI_NE = [['कामदा','वरुथिनी'],['मोहिनी','अपरा'],['निर्जला','योगिनी'],['देवशयनी','कामिका'],['पुत्रदा','अजा'],['परिवर्तिनी','इन्दिरा'],['पापांकुशा','रमा'],['प्रबोधिनी','उत्पन्ना'],['मोक्षदा','सफला'],['पुत्रदा','षट्तिला'],['जया','विजया'],['आमलकी','पापमोचनी']];
-    const KTM_LAT = 27.7172, KTM_LON = 85.324, NPT_MIN = 345;
+    // Places for sunrise (name, latitude, longitude, UTC offset in minutes; standard time, no daylight saving)
+    const PAN_PLACES = [
+      ['Nepal', [['Kathmandu', 27.7172, 85.324, 345], ['Pokhara', 28.2096, 83.9856, 345], ['Biratnagar', 26.4525, 87.2718, 345], ['Birgunj', 27.0104, 84.8779, 345], ['Janakpur', 26.7288, 85.9266, 345], ['Butwal', 27.7006, 83.4483, 345], ['Bharatpur', 27.6833, 84.4333, 345], ['Hetauda', 27.4287, 85.0322, 345], ['Dharan', 26.8065, 87.2846, 345], ['Nepalgunj', 28.05, 81.6167, 345], ['Dhangadhi', 28.6833, 80.6, 345], ['Mahendranagar', 28.9625, 80.1783, 345]]],
+      ['India', [['Delhi', 28.6139, 77.209, 330], ['Mumbai', 19.076, 72.8777, 330], ['Kolkata', 22.5726, 88.3639, 330], ['Varanasi', 25.3176, 82.9739, 330], ['Bengaluru', 12.9716, 77.5946, 330]]],
+      ['Elsewhere', [['Dubai', 25.2048, 55.2708, 240], ['Doha', 25.2854, 51.531, 180], ['Kuala Lumpur', 3.139, 101.6869, 480], ['Hong Kong', 22.3193, 114.1694, 480], ['Tokyo', 35.6762, 139.6503, 540], ['Sydney', -33.8688, 151.2093, 600], ['London', 51.5074, -0.1278, 0], ['New York', 40.7128, -74.006, -300], ['Los Angeles', 34.0522, -118.2437, -480]]]
+    ];
+    let panLoc = (() => {
+      try {
+        const o = JSON.parse(localStorage.getItem('kalendar_pan_loc') || 'null');
+        if (o && [o.lat, o.lon, o.tz].every(Number.isFinite) && Math.abs(o.lat) <= 66 && Math.abs(o.lon) <= 180) return { name: String(o.name || 'Custom').slice(0, 40), lat: o.lat, lon: o.lon, tz: o.tz };
+      } catch (e) {}
+      return { name: 'Kathmandu', lat: 27.7172, lon: 85.324, tz: 345 };
+    })();
+    function tzLabel() { const t = panLoc.tz; return t === 345 ? 'NPT' : 'UTC' + (t < 0 ? '-' : '+') + String(Math.floor(Math.abs(t) / 60)).padStart(2, '0') + ':' + String(Math.abs(t) % 60).padStart(2, '0'); }
     const _d2r = Math.PI / 180, _norm = x => ((x % 360) + 360) % 360;
     const _jdOf = ms => ms / 864e5 + 2440587.5, _msOf = jd => (jd - 2440587.5) * 864e5;
     // [D, M, M', F, coefficient (1e-6 degree)]
@@ -1382,7 +1431,7 @@ function applyData(d){
       }
       return jd;
     }
-    // Sunrise at Kathmandu (UTC ms) for a calendar date
+    // Sunrise at the chosen place (UTC ms) for a calendar date
     function sunriseMs(y, m0, d) {
       const jd = _jdOf(Date.UTC(y, m0, d, 6, 0)), T = (jd - 2451545) / 36525;
       const L0 = _norm(280.46646 + 36000.76983 * T), M = _norm(357.52911 + 35999.05029 * T) * _d2r;
@@ -1390,9 +1439,9 @@ function applyData(d){
       const decl = Math.asin(Math.sin(eps) * Math.sin(lam));
       const yy = Math.tan(eps / 2) ** 2, l0 = L0 * _d2r;
       const eot = 4 * (180 / Math.PI) * (yy * Math.sin(2 * l0) - 2 * e * Math.sin(M) + 4 * e * yy * Math.sin(M) * Math.cos(2 * l0) - 0.5 * yy * yy * Math.sin(4 * l0) - 1.25 * e * e * Math.sin(2 * M));
-      const lat = KTM_LAT * _d2r;
-      const ha = Math.acos((Math.cos(90.833 * _d2r) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / _d2r;
-      return Date.UTC(y, m0, d) + (720 - 4 * (KTM_LON + ha) - eot) * 60000;
+      const lat = panLoc.lat * _d2r;
+      const ha = Math.acos(Math.max(-1, Math.min(1, (Math.cos(90.833 * _d2r) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))))) / _d2r;
+      return Date.UTC(y, m0, d) + (720 - 4 * (panLoc.lon + ha) - eot) * 60000;
     }
     const _monthCache = {};
     // Lunar month (amanta, Chaitra = 0) that contains this Julian day, with Adhik detection
@@ -1406,7 +1455,7 @@ function applyData(d){
     const _panCache = {};
     function pad2(n) { return String(n).padStart(2, '0'); }
     function nptClock(ms, dateStr) {
-      const t = new Date(ms + NPT_MIN * 60000);
+      const t = new Date(ms + panLoc.tz * 60000);
       const day = `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
       return `${pad2(t.getUTCHours())}:${pad2(t.getUTCMinutes())}${day > dateStr ? ' (+1)' : ''}`;
     }
@@ -1507,40 +1556,219 @@ function applyData(d){
         <span>${ne ? 'चाडपर्व' : 'Observances'}: ${shown ? shown + more : '—'}</span>
         <span>${ne ? 'एकादशी' : 'Ekadashi'}: ${join(lists.ekadashi)} · 🌕 ${ne ? 'पूर्णिमा' : 'Purnima'} ${join(lists.purnima)} · 🌑 ${ne ? 'औंसी' : 'Aunsi'} ${join(lists.aunsi)}</span>`;
     }
-    // Full month tithi table (like the Tithi calendars on panchang websites)
-    function renderTithiTable() {
-      const box = document.getElementById('webapp-tithi-table');
-      if (!box) return;
+    // Full month tithi table (like the Tithi calendars on panchang websites); `full` = all columns for print
+    function tithiTableHTML(full) {
       const ne = currentLang === 'ne', y = currentYear, m = currentMonth, days = new Date(y, m + 1, 0).getDate();
       const wd = ne ? ['आइत', 'सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const hid = full ? '' : ' hidden';
       let rows = '';
       for (let d = 1; d <= days; d++) {
         const ds = `${y}-${pad2(m + 1)}-${pad2(d)}`, p = panchang(ds), b = getBSDate(ds), h = holidayOn(ds), tags = tithiTags(ds);
         const dow = new Date(y, m, d).getDay(), isToday = ds === TODAY;
         const notes = [...(h ? [`<span class="text-amber-600 dark:text-amber-400">★ ${ne ? h.nameNe : h.name}</span>`] : []), ...tags.map(t => `<span class="${TAG_CLS[t.cls]}">${t.icon} ${t.text}</span>`)].join('<br>');
-        rows += `<tr class="border-t border-zinc-100 dark:border-zinc-800 ${isToday ? 'bg-zinc-900/5 dark:bg-white/10' : ''} ${dow === 6 ? 'text-rose-600 dark:text-rose-400' : ''}">
+        rows += `<tr class="border-t border-zinc-100 dark:border-zinc-800 ${isToday && !full ? 'bg-zinc-900/5 dark:bg-white/10' : ''} ${dow === 6 ? 'text-rose-600 dark:text-rose-400' : ''}">
           <td class="py-1.5 pr-2 whitespace-nowrap font-semibold">${ne ? toNepaliDigits(d) : d} ${wd[dow]}</td>
           <td class="py-1.5 pr-2 whitespace-nowrap">${b.bsMonthNe} ${b.bsDayNe}</td>
           <td class="py-1.5 pr-2 whitespace-nowrap">${tithiLabel(p.n)}${p.skipped ? ` <span class="text-zinc-400">+ ${tithiLabel(p.skipped)}</span>` : ''}</td>
           <td class="py-1.5 pr-2 whitespace-nowrap text-zinc-500">${p.endTxt}</td>
-          <td class="py-1.5 pr-2 whitespace-nowrap hidden sm:table-cell">${nakshatraLabel(p)}</td>
-          <td class="py-1.5 whitespace-nowrap hidden md:table-cell text-zinc-500">${lunarMonthLabel(p)}</td>
+          <td class="py-1.5 pr-2 whitespace-nowrap${hid} ${full ? '' : 'sm:table-cell'}">${nakshatraLabel(p)}</td>
+          <td class="py-1.5 whitespace-nowrap${hid} ${full ? '' : 'md:table-cell'} text-zinc-500">${lunarMonthLabel(p)}</td>
           <td class="py-1.5 pl-2 min-w-[10rem]">${notes}</td></tr>`;
       }
-      box.innerHTML = `<table class="w-full text-[11px] text-left"><thead class="text-[10px] uppercase tracking-wider text-zinc-400"><tr>
-        <th class="pb-1.5 font-semibold">${ne ? 'मिति' : 'Date'}</th><th class="pb-1.5 font-semibold">BS</th><th class="pb-1.5 font-semibold">${ne ? 'तिथि' : 'Tithi'}</th><th class="pb-1.5 font-semibold">${ne ? 'समाप्ति' : 'Ends'}</th>
-        <th class="pb-1.5 font-semibold hidden sm:table-cell">${ne ? 'नक्षत्र' : 'Nakshatra'}</th><th class="pb-1.5 font-semibold hidden md:table-cell">${ne ? 'चन्द्र मास' : 'Lunar month'}</th><th class="pb-1.5 pl-2 font-semibold">${ne ? 'पर्व / व्रत' : 'Festival / Vrat'}</th></tr></thead><tbody>${rows}</tbody></table>
-        <p class="pt-3 text-[10px] text-zinc-400">${ne ? 'तिथि सूर्योदय (काठमाडौं) मा चलिरहेको तिथि हो। समय नेपाल समय (NPT) मा, गणना गरिएको र अनुमानित; आधिकारिक पात्रोसँग मिलाउनुहोस्।' : 'Each day shows the tithi running at sunrise in Kathmandu. Times are Nepal Time (NPT), calculated and approximate: confirm vrat dates with your local panchang.'}</p>`;
+      const th = (t, extra) => `<th class="pb-1.5 font-semibold ${extra || ''}">${t}</th>`;
+      return `<table class="w-full text-[11px] text-left"><thead class="text-[10px] uppercase tracking-wider text-zinc-400"><tr>
+        ${th(ne ? 'मिति' : 'Date')}${th('BS')}${th(ne ? 'तिथि' : 'Tithi')}${th(ne ? 'समाप्ति' : 'Ends')}
+        ${th(ne ? 'नक्षत्र' : 'Nakshatra', full ? '' : 'hidden sm:table-cell')}${th(ne ? 'चन्द्र मास' : 'Lunar month', full ? '' : 'hidden md:table-cell')}${th(ne ? 'पर्व / व्रत' : 'Festival / Vrat', 'pl-2')}</tr></thead><tbody>${rows}</tbody></table>
+        <p class="pt-3 text-[10px] text-zinc-400">${ne ? `तिथि सूर्योदय (${panLoc.name}) मा चलिरहेको तिथि हो। समय ${tzLabel()} मा, गणना गरिएको र अनुमानित; आधिकारिक पात्रोसँग मिलाउनुहोस्।` : `Each day shows the tithi running at sunrise in ${panLoc.name}. Times are ${tzLabel()}, calculated and approximate: confirm vrat dates with your local panchang.`}</p>`;
+    }
+    function renderTithiTable() {
+      const box = document.getElementById('webapp-tithi-table');
+      if (box) box.innerHTML = tithiTableHTML(false);
+      const pr = document.getElementById('print-tithi-list');
+      if (pr) {
+        const ne = currentLang === 'ne', nm = new Date(currentYear, currentMonth, 1).toLocaleString(ne ? 'ne-NP' : 'en-US', { month: 'long' });
+        pr.innerHTML = `<h3 style="font-size:16px;font-weight:700;margin:0 0 8px">${ne ? 'तिथि पात्रो' : 'Tithi &amp; Panchang'} · ${nm} ${currentYear}</h3>` + tithiTableHTML(true);
+      }
     }
     // Tithi block for the selected-day sidebar
     function tithiSidebarHTML(dateStr) {
       const ne = currentLang === 'ne', p = panchang(dateStr), tags = tithiTags(dateStr);
       return `<div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200/70 dark:border-zinc-700/60 text-xs space-y-1">
         <p class="font-semibold">${ne ? 'तिथि' : 'Tithi'}: ${tithiLabel(p.n)}${p.skipped ? ` + ${tithiLabel(p.skipped)}` : ''}</p>
-        <p class="text-[11px] text-zinc-500">${ne ? 'समाप्ति' : 'Ends'} ${p.endTxt} NPT · ${ne ? 'नक्षत्र' : 'Nakshatra'} ${nakshatraLabel(p)} · ${lunarMonthLabel(p)}</p>
+        <p class="text-[11px] text-zinc-500">${ne ? 'समाप्ति' : 'Ends'} ${p.endTxt} ${tzLabel()} · ${ne ? 'नक्षत्र' : 'Nakshatra'} ${nakshatraLabel(p)} · ${lunarMonthLabel(p)}</p>
         ${tags.map(t => `<p class="text-[11px] font-semibold ${TAG_CLS[t.cls]}">${t.icon} ${t.text}</p>`).join('')}
       </div>`;
     }
+
+    // ----- Lists of vrat days in a month (Ekadashi, Purnima, Aunsi) -----
+    function monthVratLists(y, m) {
+      const days = new Date(y, m + 1, 0).getDate(), out = { ekadashi: [], purnima: [], aunsi: [] };
+      for (let d = 1; d <= days; d++) panchang(`${y}-${pad2(m + 1)}-${pad2(d)}`).tags.forEach(t => { if (out[t.kind]) out[t.kind].push(d); });
+      return out;
+    }
+    function vratSummaryText(y, m) {
+      const ne = currentLang === 'ne', L = monthVratLists(y, m), f = a => a.length ? a.map(d => ne ? toNepaliDigits(d) : d).join(', ') : '-';
+      return `${ne ? 'एकादशी' : 'Ekadashi'} ${f(L.ekadashi)}   •   ${ne ? 'पूर्णिमा' : 'Purnima'} ${f(L.purnima)}   •   ${ne ? 'औंसी' : 'Aunsi'} ${f(L.aunsi)}`;
+    }
+    // Second page of the PDF: the month's tithi list, drawn on a canvas so Nepali text always renders
+    function buildTithiPageCanvas(monthName) {
+      const ne = currentLang === 'ne', y = currentYear, m = currentMonth, days = new Date(y, m + 1, 0).getDate();
+      const W = 1240, H = 1754, pad = 56, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#18181B'; x.fillRect(0, 0, W, 128);
+      x.fillStyle = '#FFFFFF'; x.font = 'bold 40px Georgia, serif';
+      x.fillText(`${ne ? 'तिथि पात्रो' : 'Tithi & Panchang'}  •  ${monthName} ${y}`, pad, 66);
+      x.fillStyle = '#A1A1AA'; x.font = '500 16px Inter, sans-serif';
+      x.fillText(`${panLoc.name}  •  ${ne ? 'सूर्योदयमा चलिरहेको तिथि' : 'tithi at sunrise'}  •  ${tzLabel()}`, pad, 100);
+      const cols = [pad, 170, 300, 540, 650, 850], head = ne ? ['मिति', 'BS', 'तिथि', 'समाप्ति', 'नक्षत्र', 'पर्व / व्रत'] : ['DATE', 'BS', 'TITHI', 'ENDS', 'NAKSHATRA', 'FESTIVAL / VRAT'];
+      x.fillStyle = '#71717A'; x.font = 'bold 14px Inter, sans-serif';
+      head.forEach((t, i) => x.fillText(t, cols[i], 164));
+      const top = 180, rowH = Math.min(52, Math.floor((H - top - 70) / days)), wd = ne ? ['आइत', 'सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const fit = (t, w) => { while (t.length > 1 && x.measureText(t).width > w) t = t.slice(0, -2) + '…'; return t; };
+      for (let d = 1; d <= days; d++) {
+        const ds = `${y}-${pad2(m + 1)}-${pad2(d)}`, p = panchang(ds), b = getBSDate(ds), h = holidayOn(ds), tags = tithiTags(ds);
+        const dow = new Date(y, m, d).getDay(), yy = top + (d - 1) * rowH, ty = yy + rowH / 2 + 6;
+        if (d % 2 === 0) { x.fillStyle = '#FAFAFA'; x.fillRect(pad - 10, yy, W - pad * 2 + 20, rowH); }
+        const key = tags.find(t => t.cls !== 'minor');
+        x.fillStyle = dow === 6 ? '#DC2626' : '#18181B'; x.font = 'bold 18px Inter, sans-serif';
+        x.fillText(`${ne ? toNepaliDigits(d) : d} ${wd[dow]}`, cols[0], ty);
+        x.fillStyle = '#52525B'; x.font = '500 16px Inter, sans-serif';
+        x.fillText(`${b.bsMonthNe} ${b.bsDayNe}`, cols[1], ty);
+        x.fillStyle = key ? ({ purnima: '#B45309', aunsi: '#4F46E5', ekadashi: '#047857' }[key.cls]) : '#18181B';
+        x.font = (key ? 'bold ' : '500 ') + '16px Inter, sans-serif';
+        x.fillText(fit(tithiLabel(p.n) + (p.skipped ? ' + ' + tithiLabel(p.skipped) : ''), cols[3] - cols[2] - 12), cols[2], ty);
+        x.fillStyle = '#71717A'; x.font = '500 15px Inter, sans-serif';
+        x.fillText(p.endTxt, cols[3], ty);
+        x.fillText(fit(nakshatraLabel(p), cols[5] - cols[4] - 12), cols[4], ty);
+        const note = [...(h ? ['★ ' + (ne ? h.nameNe : h.name)] : []), ...tags.map(t => t.text)].join('  •  ');
+        x.fillStyle = key ? ({ purnima: '#B45309', aunsi: '#4F46E5', ekadashi: '#047857' }[key.cls]) : (h ? '#B45309' : '#52525B');
+        x.font = '600 15px Inter, sans-serif';
+        x.fillText(fit(note, W - pad - cols[5]), cols[5], ty);
+      }
+      x.fillStyle = '#71717A'; x.font = '500 13px Inter, sans-serif';
+      x.fillText(ne ? 'गणना गरिएको, अनुमानित। आधिकारिक पात्रोसँग मिलाउनुहोस्।  •  Kart Production • Kalendar by Kasign' : 'Calculated and approximate: confirm vrat dates with your local panchang.  •  Kart Production • Kalendar by Kasign', pad, H - 28);
+      return c;
+    }
+
+    // ----- Settings: place, .ICS option, reminders -----
+    function afterPlaceChange() {
+      Object.keys(_panCache).forEach(k => delete _panCache[k]);
+      syncPanSettingsUI();
+      renderWebAppCalendar(); renderMobileScreen(); renderWindowsDemo();
+      pushWidgetData();
+      if (remindOn) scheduleTithiReminders(false);
+    }
+    function setPanPlace(name) {
+      const cu = document.getElementById('pan-custom');
+      if (name === 'Custom') { if (cu) cu.classList.remove('hidden'); cu && cu.classList.add('flex'); return; }
+      for (const [, list] of PAN_PLACES) {
+        const f = list.find(p => p[0] === name);
+        if (f) { panLoc = { name: f[0], lat: f[1], lon: f[2], tz: f[3] }; break; }
+      }
+      try { localStorage.setItem('kalendar_pan_loc', JSON.stringify(panLoc)); } catch (e) {}
+      showToast('Tithi times now calculated for ' + panLoc.name);
+      afterPlaceChange();
+    }
+    function applyCustomPlace() {
+      const lat = parseFloat(document.getElementById('pan-lat').value), lon = parseFloat(document.getElementById('pan-lon').value), tzH = parseFloat(document.getElementById('pan-tz').value);
+      if (!(Math.abs(lat) <= 66) || !(Math.abs(lon) <= 180) || !(tzH >= -12 && tzH <= 14)) { showToast('Enter latitude (-66 to 66), longitude (-180 to 180) and UTC offset (-12 to 14)'); return; }
+      panLoc = { name: `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, tz: Math.round(tzH * 60) };
+      try { localStorage.setItem('kalendar_pan_loc', JSON.stringify(panLoc)); } catch (e) {}
+      showToast('Tithi times now calculated for your custom place');
+      afterPlaceChange();
+    }
+    function syncPanSettingsUI() {
+      const sel = document.getElementById('pan-place');
+      if (!sel) return;
+      if (!sel.options.length) {
+        sel.innerHTML = PAN_PLACES.map(([g, l]) => `<optgroup label="${g}">${l.map(p => `<option value="${p[0]}">${p[0]}</option>`).join('')}</optgroup>`).join('') + '<option value="Custom">Custom place…</option>';
+      }
+      const known = PAN_PLACES.some(([, l]) => l.some(p => p[0] === panLoc.name && p[1] === panLoc.lat));
+      sel.value = known ? panLoc.name : 'Custom';
+      const cu = document.getElementById('pan-custom');
+      if (cu) { cu.classList.toggle('hidden', known); cu.classList.toggle('flex', !known); }
+      if (!known) {
+        document.getElementById('pan-lat').value = panLoc.lat; document.getElementById('pan-lon').value = panLoc.lon; document.getElementById('pan-tz').value = panLoc.tz / 60;
+      }
+      const ics = document.getElementById('ics-vrat'); if (ics) ics.checked = icsVrat;
+      const ro = document.getElementById('remind-on'); if (ro) ro.checked = remindOn;
+      const rt = document.getElementById('remind-time'); if (rt) rt.value = remindTime;
+      const rs = document.getElementById('remind-status');
+      if (rs && !isNativeApp()) rs.textContent = 'Reminders work in the Android app.';
+    }
+    let icsVrat = (() => { try { return localStorage.getItem('kalendar_ics_vrat') === '1'; } catch (e) { return false; } })();
+    function setIcsVrat(on) { icsVrat = !!on; try { localStorage.setItem('kalendar_ics_vrat', icsVrat ? '1' : '0'); } catch (e) {} }
+
+    // ----- Reminders the evening before Ekadashi, Purnima and Aunsi (Android app) -----
+    let remindOn = (() => { try { return localStorage.getItem('kalendar_remind_on') === '1'; } catch (e) { return false; } })();
+    let remindTime = (() => { try { return /^\d\d:\d\d$/.test(localStorage.getItem('kalendar_remind_time') || '') ? localStorage.getItem('kalendar_remind_time') : '20:00'; } catch (e) { return '20:00'; } })();
+    async function scheduleTithiReminders(askPermission) {
+      const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+      const status = msg => { const el = document.getElementById('remind-status'); if (el) el.textContent = msg; };
+      if (!LN) { status('Reminders work in the Android app.'); return { ok: false }; }
+      try {
+        // clear the ones we made before (ids 700000-700999)
+        const pend = await LN.getPending();
+        const mine = (pend.notifications || []).filter(n => n.id >= 700000 && n.id < 701000);
+        if (mine.length) await LN.cancel({ notifications: mine.map(n => ({ id: n.id })) });
+        if (!remindOn) { status('Reminders are off.'); return { ok: true, count: 0 }; }
+        let perm = await LN.checkPermissions();
+        if (perm.display !== 'granted') {
+          if (!askPermission) { status('Allow notifications for Kalendar in phone settings to get reminders.'); return { ok: false }; }
+          perm = await LN.requestPermissions();
+          if (perm.display !== 'granted') { remindOn = false; try { localStorage.setItem('kalendar_remind_on', '0'); } catch (e) {} syncPanSettingsUI(); status('Notifications are blocked. Allow them in phone settings, then try again.'); return { ok: false }; }
+        }
+        const ne = currentLang === 'ne', [hh, mm] = remindTime.split(':').map(Number), now = Date.now(), list = [];
+        const base = new Date();
+        for (let i = 1; i <= 100 && list.length < 60; i++) {
+          const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), ds = isoOf(day);
+          const tags = tithiTags(ds, ne).filter(t => t.cls !== 'minor');
+          if (!tags.length) continue;
+          const at = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, hh, mm, 0);
+          if (at.getTime() <= now) continue;
+          const p = panchang(ds);
+          list.push({
+            id: 700000 + list.length,
+            title: (ne ? 'भोलि: ' : 'Tomorrow: ') + tags.map(t => t.text).join(', '),
+            body: `${tithiLabel(p.n, ne)} · ${ne ? 'समाप्ति' : 'ends'} ${p.endTxt} ${tzLabel()} · ${lunarMonthLabel(p, ne)}`,
+            schedule: { at, allowWhileIdle: true }
+          });
+        }
+        if (list.length) await LN.schedule({ notifications: list });
+        status(`${list.length} reminder${list.length === 1 ? '' : 's'} set for the next few months, at ${remindTime}.`);
+        return { ok: true, count: list.length };
+      } catch (err) {
+        status('Could not set reminders: ' + (err && err.message || err));
+        return { ok: false };
+      }
+    }
+    async function setRemind() {
+      remindOn = document.getElementById('remind-on').checked;
+      remindTime = document.getElementById('remind-time').value || '20:00';
+      try { localStorage.setItem('kalendar_remind_on', remindOn ? '1' : '0'); localStorage.setItem('kalendar_remind_time', remindTime); } catch (e) {}
+      if (!isNativeApp()) { showToast('Reminders work in the Android app'); const rs = document.getElementById('remind-status'); if (rs) rs.textContent = 'Reminders work in the Android app.'; return; }
+      const r = await scheduleTithiReminders(true);
+      if (r.ok) showToast(remindOn ? 'Reminders are on' : 'Reminders are off');
+    }
+
+    // ----- Home-screen widget: send the next 90 days (date, BS date, tithi) to the Android widget -----
+    function pushWidgetData() {
+      try {
+        if (!(window.KalendarWidget && typeof window.KalendarWidget.update === 'function')) return;
+        const out = [], base = new Date(), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        for (let i = 0; i < 90; i++) {
+          const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), ds = isoOf(d);
+          const b = getBSDate(ds), p = panchang(ds), h = holidayOn(ds), tags = tithiTags(ds, false);
+          const key = tags.find(t => t.cls !== 'minor');
+          const tithi = tithiLabel(p.n, false) + (key && key.text.indexOf('·') > 0 ? ' · ' + key.text.split(' · ')[1] : '');
+          out.push({ d: ds, l1: `${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`, l2: `${b.bsMonthNe} ${b.bsDayNe}, ${b.bsYearNe}`, l3: (h ? '★ ' + h.name + '\n' : '') + (key && !h ? key.icon + ' ' : '') + tithi });
+        }
+        window.KalendarWidget.update(JSON.stringify(out));
+      } catch (e) { console.warn('widget update failed', e); }
+    }
+
     // ===== end Tithi / Panchang engine =====
 
     // events saved by the earlier Kalendar web app on this site
@@ -2882,13 +3110,18 @@ function applyData(d){
       });
     }
     // Puts the whole-month canvas on one A4 page and saves/shares it
-    async function canvasToPdf(canvas, filename) {
+    async function canvasToPdf(canvas, filename, extraCanvas) {
       const JsPDF = await loadJsPdf();
       const portrait = canvas.height >= canvas.width;
       const doc = new JsPDF({ orientation: portrait ? 'p' : 'l', unit: 'pt', format: 'a4' });
       const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
       const k = Math.min(pw / canvas.width, ph / canvas.height), w = canvas.width * k, h = canvas.height * k;
       doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
+      if (extraCanvas) { // page 2: the month's tithi list
+        doc.addPage('a4', 'p');
+        const w2 = 595.28, h2 = 841.89, k2 = Math.min(w2 / extraCanvas.width, h2 / extraCanvas.height), iw = extraCanvas.width * k2, ih = extraCanvas.height * k2;
+        doc.addImage(extraCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', (w2 - iw) / 2, (h2 - ih) / 2, iw, ih);
+      }
       triggerFileDownload(doc.output('blob'), filename);
       if (!isNativeApp()) showToast('Saved ' + filename);
     }
@@ -3063,12 +3296,24 @@ function applyData(d){
         } else {
           ctx.fillStyle = '#71717A';
           ctx.font = '500 14px Inter, sans-serif';
-          ctx.fillText('Kart Production • Kalendar by Kasign • Whole-Month Export', pad, H - 24);
+          if (showTithi) {
+            ctx.textAlign = 'right';
+            ctx.fillText('Kart Production • Kalendar by Kasign', W - pad, H - 24);
+            ctx.textAlign = 'left';
+          } else {
+            ctx.fillText('Kart Production • Kalendar by Kasign • Whole-Month Export', pad, H - 24);
+          }
+        }
+        if (showTithi) {
+          ctx.fillStyle = '#047857';
+          ctx.font = '600 15px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(vratSummaryText(currentYear, currentMonth), pad, H - 24);
         }
 
         const baseName = `Kalendar-Kasign-${monthName}-${currentYear}-Plate-${plate.id}`;
         if (asPdf === true) {
-          canvasToPdf(canvas, baseName + '.pdf').catch(err => {
+          canvasToPdf(canvas, baseName + '.pdf', showTithi ? buildTithiPageCanvas(monthName) : null).catch(err => {
             showToast('PDF unavailable (' + (err && err.message || err) + '), saving PNG instead');
             canvas.toBlob(b => triggerFileDownload(b, baseName + '.png'));
           });
@@ -3212,6 +3457,22 @@ function applyData(d){
           'END:VEVENT'
         );
       });
+      if (icsVrat) {
+        // Ekadashi, Purnima and Aunsi as all-day events for this year and the next
+        const ne = false, stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+        for (let y = currentYear; y <= currentYear + 1; y++) {
+          for (let m = 0; m < 12; m++) for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+            const ds = `${y}-${pad2(m + 1)}-${pad2(d)}`, p = panchang(ds), nx = new Date(y, m, d + 1);
+            tithiTags(ds, ne).filter(t => t.cls !== 'minor').forEach((t, i) => {
+              icsLines.push('BEGIN:VEVENT', `DTSTAMP:${stamp}`, `UID:vrat-${ds}-${t.cls}@kartproduction`,
+                `DTSTART;VALUE=DATE:${ds.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${isoOf(nx).replace(/-/g, '')}`,
+                `SUMMARY:${t.text.replace(/([\\;,])/g, '\\$1')}`,
+                `DESCRIPTION:${(tithiLabel(p.n, false) + ', ends ' + p.endTxt + ' ' + tzLabel() + ' (' + panLoc.name + ')').replace(/([\\;,])/g, '\\$1')}`,
+                'CATEGORIES:Vrat', 'TRANSP:TRANSPARENT', 'END:VEVENT');
+            });
+          }
+        }
+      }
       icsLines.push('END:VCALENDAR');
 
       const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
@@ -3324,6 +3585,7 @@ function applyData(d){
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && isoOf(new Date()) !== TODAY) location.reload();
+      else if (!document.hidden) pushWidgetData();
     });
 
     // Initialize on load
@@ -3339,6 +3601,7 @@ function applyData(d){
         document.getElementById('tools-bs-day').value = bsNow.bsDay;
       }
       const tithiBox = document.getElementById('studio-show-tithi'); if (tithiBox) tithiBox.checked = showTithi;
+      syncPanSettingsUI();
       convertADtoBS();
       convertBStoAD();
       renderMobileScreen();
@@ -3346,6 +3609,8 @@ function applyData(d){
       renderWebAppCalendar();
       renderPlatesGallery();
       renderToolsSearch();
+      pushWidgetData();
+      if (remindOn && isNativeApp()) scheduleTithiReminders(false);
       try { if (localStorage.getItem('kalendar_lang') === 'ne') { currentLang = 'ne'; applyLanguageUI(); } } catch (e) {}
 
       if (document.documentElement.classList.contains('in-app')) {
