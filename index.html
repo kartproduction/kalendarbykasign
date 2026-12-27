@@ -1026,7 +1026,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Category Tag</label>
-            <select id="event-tag-input" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white">
+            <select id="event-tag-input" onchange="document.getElementById('event-every-year-input').checked = /Birthday|Anniversary/.test(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white">
               <option value="• Note">• Note</option>
               <option value="🎂 Birthday">🎂 Birthday</option>
               <option value="💍 Anniversary">💍 Anniversary</option>
@@ -1771,15 +1771,66 @@ function applyData(d){
 
     // ===== end Tithi / Panchang engine =====
 
-    // events saved by the earlier Kalendar web app on this site
-    function oldAppEvents() {
-      const out = [];
-      const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
-      let id = 1;
-      const add = (date, title, everyYear) => out.push({ id: id++, date, time: '09:00', title: String(title).replace(/[<>]/g, ''), tag: '• Note', color: '#2563EB', everyYear });
-      Object.entries(read('kk-ev')).forEach(([k, list]) => list.forEach(t => add(k, t, false)));
-      Object.entries(read('kk-evr')).forEach(([k, list]) => list.forEach(t => add(`${TODAY.slice(0, 4)}-${k}`, t, true)));
+    // ----- Events saved by the earlier Kalendar app / web app -----
+    // "Every year by Nepali date" events carry bs: "month-day" (month 0-11).
+    function bsMatches(bs, dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const b = ad2bs(y, m - 1, d);
+      if (!b) return false;
+      const [bm, bd] = bs.split('-').map(Number);
+      // a day past the end of a short Nepali month lands on its last day
+      return b.m === bm && (b.d === bd || (bd > b.d && b.d === BSD[b.y][b.m]));
+    }
+    function bsDateInYear(bs, year) {
+      for (let d = new Date(year, 0, 1, 12); d.getFullYear() === year; d.setDate(d.getDate() + 1)) {
+        const ds = isoOf(d);
+        if (bsMatches(bs, ds)) return ds;
+      }
+      return null;
+    }
+    // Turns the old storage / old backup shape into the current event list
+    function convertOldEvents(ev, yearly, bsyearly, colors) {
+      const EC = ['', '#d9534f', '#e0883a', '#d6a800', '#3fa34d', '#2f8fd6', '#7e57c2', '#d6489f'];
+      const year = Number(TODAY.slice(0, 4)), out = [];
+      const colorOf = (k, t) => {
+        let i = (colors || {})[k + '|' + t];
+        if (!i && !k) { const hit = Object.keys(colors || {}).find(x => /^\d\d-\d\d\|/.test(x) && x.slice(6) === t); i = hit && colors[hit]; }
+        return EC[i] || '';
+      };
+      const add = (date, t, everyYear, color, bs) => {
+        if (!date) return;
+        const title = String(t), tag = title.startsWith('🎂') ? '🎂 Birthday' : title.startsWith('💍') ? '💍 Anniversary' : '• Note';
+        out.push({ id: Date.now() + out.length, date, time: '09:00', title, tag, color, everyYear, ...(bs ? { bs } : {}) });
+      };
+      const each = (obj, fn) => Object.entries(obj || {}).forEach(([k, list]) => Array.isArray(list) && list.forEach(t => fn(k, t)));
+      each(ev, (k, t) => add(k, t, false, colorOf(k, t)));
+      each(yearly, (k, t) => add(`${year}-${k}`, t, true, colorOf(k, t)));
+      each(bsyearly, (k, t) => add(bsDateInYear(k, year), t, true, colorOf('', t), k));
       return out;
+    }
+    // Adds only the events that are not already in the list
+    function mergeEvents(list, extra) {
+      const key = e => [e.bs || (e.everyYear ? e.date.slice(5) : e.date), e.title].join('|');
+      const have = new Set(list.map(key));
+      return list.concat(cleanEvents(extra).filter(e => !have.has(key(e))));
+    }
+    // Runs once. The old data is left in place, never deleted.
+    function loadEvents() {
+      const stored = readStore('kalendar_kasign_events');
+      const read = k => readStore(k) || {};
+      let list = Array.isArray(stored) ? cleanEvents(stored) : [];
+      try {
+        if (localStorage.getItem('kalendar_migrated_v2')) return list;
+        // A saved list already holds the old one-off and English-date events, so only
+        // the Nepali-date ones (never copied before) are added to it
+        const first = !Array.isArray(stored);
+        list = mergeEvents(list, convertOldEvents(first ? read('kk-ev') : {}, first ? read('kk-evr') : {}, read('kk-evb'), read('kk-evc')));
+        // birthdays saved with a birth year and without "every year" were invisible
+        list.forEach(e => { if (/Birthday|Anniversary/.test(e.tag) && e.date.slice(0, 4) < TODAY.slice(0, 4)) e.everyYear = true; });
+        localStorage.setItem('kalendar_kasign_events', JSON.stringify(list));
+        localStorage.setItem('kalendar_migrated_v2', '1');
+      } catch (e) { console.warn('event migration failed', e); }
+      return list;
     }
 
     function readStore(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -1788,11 +1839,11 @@ function applyData(d){
       const safe = v => String(v == null ? '' : v).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”');
       return list.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e, i) => ({
         ...e, id: Number(e.id) || Date.now() + i, title: safe(e.title), tag: safe(e.tag || '• Note'),
-        time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : '09:00', color: /^#[0-9a-fA-F]{3,8}$/.test(e.color) ? e.color : '', everyYear: !!e.everyYear
+        time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : '09:00', color: /^#[0-9a-fA-F]{3,8}$/.test(e.color) ? e.color : '', everyYear: !!e.everyYear,
+        bs: /^\d{1,2}-\d{1,2}$/.test(e.bs) ? e.bs : undefined
       }));
     }
-    const storedEvents = readStore('kalendar_kasign_events');
-    let events = cleanEvents(Array.isArray(storedEvents) ? storedEvents : oldAppEvents());
+    let events = loadEvents();
     let currentYear = Number(TODAY.slice(0, 4));
     let currentMonth = Number(TODAY.slice(5, 7)) - 1; // 0-indexed
     let selectedDateStr = TODAY;
@@ -1814,9 +1865,17 @@ function applyData(d){
     };
 
     // Matches exact YYYY-MM-DD dates and recurring yearly (-MM-DD) events
+    function occursOn(ev, dateStr) {
+      if (ev.bs) return bsMatches(ev.bs, dateStr);
+      if (ev.date === dateStr) return true;
+      if (!ev.everyYear) return false;
+      const mmdd = dateStr.slice(5), y = Number(dateStr.slice(0, 4));
+      // 29 February shows on 28 February in years that have no 29th
+      if (ev.date.slice(5) === '02-29' && mmdd === '02-28') return new Date(y, 1, 29).getMonth() !== 1;
+      return ev.date.slice(5) === mmdd;
+    }
     function getEventsForDate(dateStr) {
-      const mmdd = dateStr.slice(5);
-      return events.filter(ev => ev.date === dateStr || (ev.everyYear && ev.date.slice(5) === mmdd));
+      return events.filter(ev => occursOn(ev, dateStr));
     }
 
     function saveDedicatedPlateNote(key, val) {
@@ -1851,7 +1910,11 @@ function applyData(d){
           if (evList) {
             const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
             const monthHolidays = holidaysOfYear(currentYear).filter(h => h.date.startsWith(monthPrefix)).map(h => `${h.date.slice(8)} ${currentLang === 'ne' ? h.nameNe : h.name}`);
-            const monthEvents = events.filter(e => e.date.startsWith(monthPrefix) || (e.everyYear && e.date.slice(5, 7) === monthPrefix.slice(5))).map(e => `${e.date.slice(8)} ${e.title}`);
+            const monthEvents = [];
+            for (let d = 1; d <= new Date(currentYear, currentMonth + 1, 0).getDate(); d++) {
+              const dd = String(d).padStart(2, '0');
+              getEventsForDate(`${monthPrefix}-${dd}`).forEach(e => monthEvents.push(`${dd} ${e.title}`));
+            }
             const items = [...monthHolidays, ...monthEvents];
             evList.innerHTML = items.length ? items.map(line => `<div class="truncate">${line}</div>`).join('') : '<div class="text-zinc-400">No events this month</div>';
           }
@@ -3005,8 +3068,12 @@ function applyData(d){
       events.push(...cleanEvents([{ id: Date.now(), date, time, title, tag, color, everyYear }]));
       saveEventsToStorage();
       selectedDateStr = date;
+      currentYear = Number(date.slice(0, 4));
+      currentMonth = Number(date.slice(5, 7)) - 1;
+      if (isYearGridView) toggleYearGridMode();
       document.getElementById('event-title-input').value = '';
       document.getElementById('event-every-year-input').checked = false;
+      document.getElementById('event-tag-input').selectedIndex = 0;
       closeQuickAddModal();
       renderMobileScreen();
       renderWindowsDemo();
@@ -3416,7 +3483,10 @@ function applyData(d){
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.events)) {
+          if (parsed.app === 'kalendar' && !Array.isArray(parsed.events)) {
+            events = mergeEvents(events, convertOldEvents(parsed.events, parsed.yearly, parsed.bsyearly, parsed.colors));
+            saveEventsToStorage();
+          } else if (Array.isArray(parsed.events)) {
             events = cleanEvents(parsed.events);
             saveEventsToStorage();
           }
@@ -3443,7 +3513,9 @@ function applyData(d){
         'VERSION:2.0',
         'PRODID:-//Kart Production//Kalendar by Kasign//EN'
       ];
-      events.forEach(ev => {
+      const icsEvents = events.flatMap(ev => !ev.bs ? [ev] : [currentYear, currentYear + 1]
+        .map(y => ({ ...ev, id: `${ev.id}-${y}`, date: bsDateInYear(ev.bs, y), everyYear: false })).filter(e => e.date));
+      icsEvents.forEach(ev => {
         const dtClean = ev.date.replace(/-/g, '');
         const tmClean = (ev.time || '09:00').replace(':', '') + '00';
         icsLines.push(
